@@ -17,6 +17,7 @@ export function createStaggeredReveal() {
   const registered = new WeakSet();
   const pending = new Set();
   const playing = new Map();
+  const pairedTargets = new WeakMap();
   const nextStart = new WeakMap();
   const groupSelector = '[data-reveal-group], section, header, footer, dialog';
 
@@ -40,8 +41,10 @@ export function createStaggeredReveal() {
     const now = document.timeline.currentTime;
     const distance = mobile.matches ? settings.mobileDistance : settings.distance;
     for (const { target } of visible) {
-      showImmediately(target);
-      const group = target.closest(groupSelector) ?? target;
+      // Both copies can intersect on the same frame at a sticky scene handoff.
+      if (!pending.has(target)) continue;
+      const targets = pairedTargets.get(target) ?? [target];
+      const group = targets[0].closest(groupSelector) ?? targets[0];
       const start = Math.max(now, nextStart.get(group) ?? now);
       nextStart.set(group, start + settings.stagger);
       const timing = {
@@ -50,14 +53,17 @@ export function createStaggeredReveal() {
         easing: settings.easing,
         fill: 'backwards',
       };
-      const fade = target.animate([{ opacity: 0 }, {}], timing);
-      // Add only the entrance offset to the live transform (scroll, hover, centering).
-      const rise = target.animate([
-        { transform: `translateY(${distance}px)` },
-        { transform: 'translateY(0px)' },
-      ], { ...timing, composite: 'add' });
-      playing.set(target, [fade, rise]);
-      fade.onfinish = () => playing.delete(target);
+      for (const element of targets) {
+        showImmediately(element);
+        const fade = element.animate([{ opacity: 0 }, {}], timing);
+        // Add only the entrance offset to the live transform (scroll, hover, centering).
+        const rise = element.animate([
+          { transform: `translateY(${distance}px)` },
+          { transform: 'translateY(0px)' },
+        ], { ...timing, composite: 'add' });
+        playing.set(element, [fade, rise]);
+        fade.onfinish = () => playing.delete(element);
+      }
     }
   }, { threshold: 0.01 });
 
@@ -72,10 +78,16 @@ export function createStaggeredReveal() {
     for (const target of playing.keys()) showImmediately(target);
   });
 
-  return function observe(scope) {
-    if (!scope) return;
+  return function observe(scope, mirror) {
+    if (!scope || (mirror && registered.has(scope))) return;
     const targets = [...scope.querySelectorAll('[data-reveal]')];
     if (scope.matches('[data-reveal]')) targets.unshift(scope);
+    if (mirror) {
+      const pair = [scope, mirror];
+      pairedTargets.set(scope, pair);
+      pairedTargets.set(mirror, pair);
+      targets.push(mirror);
+    }
     for (const target of targets) {
       if (registered.has(target) || target.closest('[data-reveal-hold]')) continue;
       if (target.parentElement?.closest('[data-reveal]')) continue;

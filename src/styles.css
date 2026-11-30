@@ -99,6 +99,7 @@ body:has([data-landing]) {
 }
 
 .landing {
+  --opening-scene-height: 100dvh;
   --accent: #b4966e;
   --ink: #2c231d;
   --white: #fff;
@@ -109,6 +110,14 @@ body:has([data-landing]) {
   --founder-overlap: min(100dvh, var(--founder-height));
   font-family: var(--body);
   color: var(--ink);
+}
+
+@media (max-width: 1199px) and (pointer: coarse) {
+  /* Chrome can expose the area behind the toolbar before dvh is updated.
+     Keep the film and both copies of the room on the same full-height stage. */
+  .landing {
+    --opening-scene-height: 100lvh;
+  }
 }
 
 .landing *,
@@ -158,15 +167,16 @@ body:has([data-landing]) {
 }
 
 .hero[data-hero-scroll] {
-  min-height: calc(100dvh + var(--hero-scroll-distance));
+  min-height: calc(var(--opening-scene-height) + var(--hero-scroll-distance));
   /* The room in the next section takes over at the end of the sticky travel. */
-  margin-bottom: -100dvh;
+  margin-bottom: calc(0px - var(--opening-scene-height));
 }
 
 .hero[data-hero-scroll] .hero-scene {
   position: sticky;
   z-index: 2;
   top: 0;
+  height: var(--opening-scene-height);
 }
 
 .hero[data-entered-room] .hero-scene {
@@ -584,14 +594,14 @@ body:has([data-landing]) {
 }
 
 .programs[data-programs-scroll] {
-  --programs-pinned-height: max(100dvh, var(--programs-content-height, 0px));
+  --programs-pinned-height: max(var(--opening-scene-height), var(--programs-content-height, 0px));
   min-height: calc(var(--programs-pinned-height) + var(--programs-scroll-distance, 0px));
 }
 
 .programs[data-programs-scroll] .programs-scene {
   position: sticky;
   z-index: 1;
-  top: calc(100dvh - var(--programs-pinned-height));
+  top: calc(var(--opening-scene-height) - var(--programs-pinned-height));
   height: var(--programs-pinned-height);
   touch-action: pan-y pinch-zoom;
 }

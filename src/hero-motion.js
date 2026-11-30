@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import heroVideoUrl from '../hero-video.mp4?url';
-import mobileVideoUrl from '../hero-video-mob.mp4?url';
+import mobileVideoUrl from './assets/hero-mobile-scrub.mp4?url';
 
 const videoFps = 24;
 const videoScroll = 180;
@@ -55,19 +55,23 @@ export function initHeroMotion(hero, observeReveals) {
     let progress = 0;
     let scrollProgress = 0;
     let displayedFrame = 0;
+    let seekRequest = 0;
     let renderedFrame = -1;
     let renderedEntry = -1;
     let titleRevealed = false;
     let width;
     let height;
 
-    // The masked preview hands off to an identical heading in the next scene.
-    // Animate whichever copy the visitor reaches first, including direct links.
-    function revealProgramsTitle(title) {
-      if (titleRevealed || !title) return;
+    // Keep both copies at the same opacity and offset across a fast swipe.
+    function revealProgramsTitle() {
+      if (titleRevealed || !programsTitle) return;
       titleRevealed = true;
-      for (const line of title.children) line.setAttribute('data-reveal', '');
-      observeReveals(title);
+      Array.from(programsTitle.children).forEach((line, index) => {
+        const mirror = roomTitle?.isConnected ? roomTitle.children[index] : null;
+        line.setAttribute('data-reveal', '');
+        mirror?.setAttribute('data-reveal', '');
+        observeReveals(line, mirror);
+      });
     }
 
     function renderWindow() {
@@ -120,10 +124,11 @@ export function initHeroMotion(hero, observeReveals) {
       aperture.style.setProperty('--window-feather', `${Math.min(width, height) * 0.17}px`);
       const opening = ease(clampProgress((entry - 0.15) / 0.81)) * Math.hypot(width, height) * 0.8;
       aperture.style.setProperty('--window-opening', `${opening}px`);
-      if (opening > 0) revealProgramsTitle(entry >= 1 ? programsTitle : roomTitle);
+      if (opening > 0) revealProgramsTitle();
     }
 
     function seekVideo() {
+      seekRequest = 0;
       if (video.seeking || !Number.isFinite(video.duration)) return;
 
       // Finish on the last frame instead of seeking past it.
@@ -131,6 +136,12 @@ export function initHeroMotion(hero, observeReveals) {
       const frame = Math.round(progress * lastFrame);
       const time = frame === 0 ? 0 : (frame + 0.25) / videoFps;
       if (Math.abs(video.currentTime - time) > 0.5 / videoFps) video.currentTime = time;
+    }
+
+    function scheduleSeek() {
+      // Coalesce touch updates and let the last decoded frame reach the display
+      // before starting another seek, including when the user reverses a swipe.
+      if (!seekRequest && !video.seeking) seekRequest = requestAnimationFrame(seekVideo);
     }
 
     function showVideoFrame() {
@@ -141,10 +152,12 @@ export function initHeroMotion(hero, observeReveals) {
       renderWindow();
 
       // If scrolling continued during this seek, render the newest requested frame next.
-      seekVideo();
+      scheduleSeek();
     }
 
     function resetMedia() {
+      cancelAnimationFrame(seekRequest);
+      seekRequest = 0;
       video.hidden = true;
       delete hero.dataset.heroScroll;
       delete hero.dataset.enteredRoom;
@@ -164,7 +177,7 @@ export function initHeroMotion(hero, observeReveals) {
       scrollProgress = nextProgress;
       progress = clampProgress(scrollProgress / videoEnd);
       renderWindow();
-      seekVideo();
+      scheduleSeek();
     }
 
     function measureScene() {
@@ -174,13 +187,14 @@ export function initHeroMotion(hero, observeReveals) {
       renderedEntry = -1;
     }
 
+    const scrollDistance = () => hero.getBoundingClientRect().height - scene.getBoundingClientRect().height;
     hero.style.setProperty('--hero-scroll-distance', `${videoScroll + windowScroll}svh`);
     hero.dataset.heroScroll = '';
     measureScene();
     const trigger = ScrollTrigger.create({
       trigger: hero,
       start: 'top top',
-      end: () => `+=${hero.getBoundingClientRect().height - height}`,
+      end: () => `+=${scrollDistance()}`,
       onUpdate: updateScroll,
       onRefreshInit: measureScene,
       onRefresh: updateScroll,
@@ -189,10 +203,14 @@ export function initHeroMotion(hero, observeReveals) {
     const { signal } = events;
     const size = new ResizeObserver(() => {
       measureScene();
+      // Toolbar or orientation changes can resize the svh travel without
+      // changing the lvh film. Keep the handoff aligned with the next section.
+      if (Math.abs(scrollDistance() - (trigger.end - trigger.start)) > 1) ScrollTrigger.refresh();
       renderWindow();
     });
     size.observe(scene);
-    video.addEventListener('loadedmetadata', seekVideo, { signal });
+    size.observe(hero);
+    video.addEventListener('loadedmetadata', scheduleSeek, { signal });
     video.addEventListener('loadeddata', showVideoFrame, { signal });
     video.addEventListener('seeked', showVideoFrame, { signal });
     video.addEventListener('error', () => {
@@ -200,7 +218,7 @@ export function initHeroMotion(hero, observeReveals) {
       events.abort();
       size.disconnect();
       resetMedia();
-      revealProgramsTitle(programsTitle);
+      revealProgramsTitle();
       ScrollTrigger.refresh();
     }, { signal });
 
