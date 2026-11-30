@@ -12,7 +12,7 @@
       <header class="landing-header">
         <a class="landing-logo" href="#top" aria-label="Фонд ДОМ — начало страницы">
           <picture>
-            <source media="(max-width: 1105px)" srcset="./src/assets/header-logo-compact.svg" width="130" height="32" />
+            <source media="(max-width: 1199px)" srcset="./src/assets/header-logo-compact.svg" width="130" height="32" />
             <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
           </picture>
         </a>
@@ -34,15 +34,41 @@
               <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
               <button class="pill pill-outline" type="button" aria-controls="background-music" aria-pressed="false">Фоновая музыка</button>
             </nav>
+            <nav class="compact-menu" aria-label="Навигация по фонду">
+              <div class="compact-menu-links">
+                <div class="footer-nav">
+                  <span>Фонд</span>
+                  <a href="#foundation">О нас</a>
+                  <a href="#endowment">Эндаумент</a>
+                  <a href="#programs">Программы</a>
+                </div>
+                <div class="footer-nav">
+                  <span>Помочь</span>
+                  <button type="button" data-dialog="donate">Пожертвовать</button>
+                  <button type="button" data-dialog="donate">Хочу помочь</button>
+                </div>
+                <div class="footer-nav compact-menu-contact">
+                  <span>Связь</span>
+                  <a href="mailto:info@dom-fund.ru">info@dom-fund.ru</a>
+                  <a href="https://t.me/dom_fund">Telegram @dom_fund</a>
+                </div>
+              </div>
+              <div class="compact-menu-actions">
+                <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
+                <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
+              </div>
+            </nav>
           </details>
         </div>
       </header>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-scene scene">
           <div class="hero-camera">
-            <img class="scene-image" src="./src/assets/hero-scroll-poster.webp" alt="" fetchpriority="high" />
-            <video class="scene-image hero-video" preload="auto" muted playsinline aria-hidden="true" hidden></video>
-            <img class="scene-image hero-window-still" src="./src/assets/hero-window.webp" alt="" hidden />
+            <div class="hero-film">
+              <img class="scene-image" src="./src/assets/hero-scroll-poster.webp" alt="" fetchpriority="high" />
+              <video class="scene-image hero-video" preload="auto" muted playsinline aria-hidden="true" hidden></video>
+              <img class="scene-image hero-window-still" src="./src/assets/hero-window.webp" alt="" hidden />
+            </div>
           </div>
           <div class="hero-window" aria-hidden="true" hidden>
             <div class="room-view hero-window-room" hidden></div>
@@ -51,8 +77,11 @@
           <div class="hero-title">
             <h1 id="hero-title"><img src="./src/assets/tagline.svg" alt="Дом, который оберегает каждого" /></h1>
             <p>Благотворительный фонд «ДОМ»</p>
+            <div class="hero-actions">
+              <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
+              <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
+            </div>
           </div>
-          <img class="hero-foreground" src="./plants_48_webp_frames/frame_001.webp" width="1600" height="512" alt="" />
         </div>
         <div class="hero-intro" data-hero-intro aria-hidden="true">
           <div class="intro-logo">
@@ -134,34 +163,34 @@
         <div class="stories-scene scene">
           <div class="stories-gallery" aria-hidden="true">
             <div>
-              <img src="./src/assets/stories-rectangle39987.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39988.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39989.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39993.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39987.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39988.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39989.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39993.webp" alt="" />
             </div>
             <div>
-              <img src="./src/assets/stories-rectangle39992.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39987.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39988.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39989.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39992.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39987.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39988.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39989.webp" alt="" />
             </div>
             <div>
-              <img src="./src/assets/stories-rectangle39993.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39992.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39987.webp" alt="" />
-              <img src="./src/assets/stories-rectangle39988.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39993.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39992.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39987.webp" alt="" />
+              <img loading="lazy" src="./src/assets/stories-rectangle39988.webp" alt="" />
             </div>
           </div>
           <div class="stories-title">
-            <p class="eyebrow">Направления нашей деятельности</p>
-            <h2 id="stories-title">Когда казалось, что помощи ждать неоткуда</h2>
+            <p class="eyebrow"><span class="stories-desktop-label">Направления нашей деятельности</span><span class="stories-mobile-label">Кому мы помогаем</span></p>
+            <h2 id="stories-title">Когда казалось,<br class="stories-mobile-break" /> что помощи ждать неоткуда</h2>
           </div>
           <div class="story-cards">
             <article class="story-card">
               <div class="story-card-face">
-                <img class="story-poster" src="./src/assets/stories-poster.webp" alt="" />
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-poster.webp" alt="" />
                 <div class="story-caption">
-                  <h3>Альбина<br />и Дмитрий</h3>
+                  <h3>Альбина<br /> и Дмитрий</h3>
                   <p>Помогаем Дмитрию пройти реабилитацию, восстановить здоровье и вернуться к полноценной жизни</p>
                 </div>
                 <button class="story-play" type="button" data-story-play aria-label="Смотреть историю Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
@@ -169,11 +198,20 @@
                 </button>
               </div>
             </article>
-            <article class="story-card">
+            <article class="story-card story-card-mobile">
               <div class="story-card-face">
-                <img class="story-poster" src="./src/assets/stories-poster.webp" alt="" />
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-card1.webp" alt="" />
                 <div class="story-caption">
-                  <h3>Альбина<br />и Дмитрий</h3>
+                  <h3>Ольга, 65 лет</h3>
+                  <p>Оплатили аренду жилья на 3 месяца и обеспечили семью продуктами</p>
+                </div>
+              </div>
+            </article>
+            <article class="story-card story-card-wide">
+              <div class="story-card-face">
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-poster.webp" alt="" />
+                <div class="story-caption">
+                  <h3>Альбина<br /> и Дмитрий</h3>
                   <p>Помогаем Дмитрию пройти реабилитацию, восстановить здоровье и вернуться к полноценной жизни</p>
                 </div>
                 <button class="story-play" type="button" data-story-play aria-label="Смотреть историю Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
@@ -181,11 +219,11 @@
                 </button>
               </div>
             </article>
-            <article class="story-card">
+            <article class="story-card story-card-wide">
               <div class="story-card-face">
-                <img class="story-poster" src="./src/assets/stories-poster.webp" alt="" />
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-poster.webp" alt="" />
                 <div class="story-caption">
-                  <h3>Альбина<br />и Дмитрий</h3>
+                  <h3>Альбина<br /> и Дмитрий</h3>
                   <p>Помогаем Дмитрию пройти реабилитацию, восстановить здоровье и вернуться к полноценной жизни</p>
                 </div>
                 <button class="story-play" type="button" data-story-play aria-label="Смотреть историю Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
@@ -197,15 +235,15 @@
         </div>
       </section>
       <section class="founder scene" id="foundation" aria-labelledby="founder-title">
-        <img class="scene-image" src="./src/assets/founder-founder.webp" alt="" />
+        <img class="scene-image" loading="lazy" src="./src/assets/founder-founder.webp" alt="" />
         <div class="founder-copy">
-          <p class="founder-intro">Более 15 лет работает в&nbsp;бизнесе и&nbsp;инвестициях. Идею фонда построил вокруг принципа: помощь должна быть не&nbsp;разовой, а&nbsp;системной и&nbsp;долгосрочной. Так появилась идея фонда «Дом» — системы помощи, рассчитанной на долгие годы</p>
+          <p class="founder-intro">Более 15 лет работает в&nbsp;бизнесе и&nbsp;инвестициях. Идею фонда построил вокруг принципа: помощь должна быть не&nbsp;разовой, а&nbsp;системной и&nbsp;долгосрочной.<span class="founder-detail"> Так появилась идея фонда «Дом» — системы помощи, рассчитанной на долгие годы</span></p>
           <div class="section-title">
             <p class="eyebrow">Основатель фонда «ДОМ»</p>
             <h2 id="founder-title">Илья Марков</h2>
           </div>
         </div>
-        <img class="founder-portrait" src="./src/assets/founder-img-man.webp" alt="" />
+        <img class="founder-portrait" loading="lazy" src="./src/assets/founder-img-man.webp" alt="" />
         <blockquote>«Мы&nbsp;создали систему, в&nbsp;которой добро не&nbsp;заканчивается после одного пожертвования. Нам важно, чтобы помощь продолжалась&nbsp;— сегодня, завтра и&nbsp;через много лет»</blockquote>
       </section>
       <section class="about light-section" aria-labelledby="about-title" data-about>
@@ -250,7 +288,7 @@
             <p class="eyebrow">Что мы уже сделали</p>
             <h2 id="numbers-title">Дом сегодня</h2>
           </div>
-          <div class="numbers-house"><img src="./src/assets/numbers-img-house.webp" alt="" /></div>
+          <div class="numbers-house"><img loading="lazy" src="./src/assets/numbers-img-house.webp" alt="" /></div>
           <div class="number-cards-viewport" role="region" aria-label="Показатели фонда">
             <ol class="number-cards">
               <li style="--angle:-4deg; --slot:348.721">
@@ -295,7 +333,10 @@
         </div>
       </section>
       <section class="capital light-section" id="endowment" aria-labelledby="capital-title">
-        <img class="capital-art" src="./src/assets/capital-video.webp" alt="" />
+        <picture class="capital-art">
+          <source media="(max-width: 1199px)" srcset="./src/assets/capital-tablet.webp" />
+          <img loading="lazy" src="./src/assets/capital-video.webp" alt="" />
+        </picture>
         <div class="section-title">
           <h2 id="capital-title">Капитал,<br />который работает вечно</h2>
           <p class="body-copy">Каждый день возникают разные ситуации, в которых людям нужна поддержка. Ваши пожертвования позволяют фонду помогать там, где это необходимо</p>
@@ -308,7 +349,7 @@
         <button class="pill pill-accent" type="button" data-dialog="donate">Помочь сейчас</button>
       </section>
       <section class="transparency" id="transparency" aria-labelledby="transparency-title">
-        <img class="scene-image" src="./src/assets/transparency-frame2136143303.webp" alt="" />
+        <img class="scene-image" loading="lazy" src="./src/assets/transparency-frame2136143303.webp" alt="" />
         <div class="section-title">
           <h2 id="transparency-title">Добро должно быть<br />прозрачным</h2>
           <p class="body-copy">Публикуем отчёты и заключения. Независимый аудит. Полная открытость — для каждого мецената</p>
@@ -376,7 +417,7 @@
               <h2 id="donation-intro-title">Чтобы изменить чью-то жизнь,<br /> не нужно многого. Достаточно<br /> не пройти мимо</h2>
             </div>
             <div class="donation-poster">
-              <img src="./src/assets/donation-video.webp" alt="" />
+              <img loading="lazy" src="./src/assets/donation-video.webp" alt="" />
               <button type="button" data-video="donation" aria-label="Воспроизвести видео о фонде" aria-haspopup="dialog" aria-controls="story-dialog">
                 <img src="./src/assets/donation-play-arrow.svg" alt="" width="24" height="24" />
               </button>
@@ -430,9 +471,9 @@
         </div>
       </section>
       <section class="social scene" aria-labelledby="social-title">
-        <img class="scene-image" src="./src/assets/social-media.webp" alt="" />
+        <img class="scene-image" loading="lazy" src="./src/assets/social-media.webp" alt="" />
         <div class="section-title">
-          <h2 id="social-title">Добрые истории заслуживают<br />того, чтобы о них узнали</h2>
+          <h2 id="social-title">Добрые истории заслуживают<br /> того, чтобы о них узнали</h2>
           <p class="body-copy">Подписывайтесь на&nbsp;наши социальные сети, следите за&nbsp;жизнью фонда и&nbsp;рассказывайте о&nbsp;нас тем, кто рядом.</p>
         </div>
         <ul class="social-list">
@@ -475,7 +516,7 @@
       </section>
     </main>
     <footer class="landing landing-footer scene" aria-label="Контакты и реквизиты фонда">
-      <img class="scene-image footer-backdrop" src="./src/assets/footer-component1.webp" alt="" />
+      <img class="scene-image footer-backdrop" loading="lazy" src="./src/assets/footer-component1.webp" alt="" />
       <div class="footer-grid">
         <div class="footer-brand">
           <a class="footer-logo" href="#top" aria-label="Фонд ДОМ — начало страницы">
@@ -557,7 +598,7 @@
     <template id="donate">
       <form class="dialog-form" data-static-form>
         <div class="dialog-form-top">
-          <h2 id="dialog-title">Помогать — это<br />создавать будещее</h2>
+          <h2 id="dialog-title">Помогать — это<br />создавать будущее</h2>
           <div class="dialog-fields">
             <input class="dialog-field" name="email" type="email" aria-label="Email" placeholder="Email" autocomplete="email" required />
             <fieldset class="donation-frequency" aria-label="Регулярность пожертвования">

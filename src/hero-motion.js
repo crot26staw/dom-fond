@@ -1,14 +1,8 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import heroVideoUrl from './assets/hero-scroll.mp4?url';
+import compactVideoUrl from './assets/hero-scroll-compact.mp4?url';
 
-const plantAssets = import.meta.glob('../plants_48_webp_frames/frame_*.webp', {
-  eager: true,
-  import: 'default',
-  query: '?url',
-});
-const plantFrameUrls = Object.keys(plantAssets).sort().map((path) => plantAssets[path]);
-const plantFps = 16;
 const videoFps = 24;
 const videoScroll = 180;
 const windowScroll = 95;
@@ -16,16 +10,22 @@ const videoEnd = videoScroll / (videoScroll + windowScroll);
 const clampProgress = gsap.utils.clamp(0, 1);
 const ease = gsap.parseEase('power1.inOut');
 
-// Inside edges of the opening, traced every eight frames on a 640 × 356 reference.
+// Inner window corners (clockwise from top left) in hero-video02, at half resolution.
+const referenceWidth = 966;
+const referenceHeight = 536;
 const windowOutlines = [
-  [250, 218, 307, 218, 317, 254, 321, 271, 316, 299, 243, 299, 243, 256, 247, 236],
-  [252, 195, 315, 196, 326, 235, 332, 258, 326, 295, 242, 295, 241, 243, 247, 216],
-  [249, 171, 325, 174, 337, 225, 347, 252, 338, 292, 239, 292, 237, 233, 244, 201],
-  [249, 141, 340, 145, 355, 205, 368, 244, 358, 290, 235, 290, 233, 216, 241, 183],
-  [244, 105, 357, 109, 371, 181, 391, 224, 375, 289, 226, 289, 223, 199, 234, 157],
+  [345, 366, 458, 368, 458, 487, 345, 487],
+  [342, 353, 466, 355, 466, 485, 342, 485],
+  [338, 337, 474, 341, 474, 484, 338, 484],
+  [334, 318, 486, 322, 485, 483, 334, 483],
+  [329, 294, 499, 299, 498, 483, 329, 483],
+  [324, 265, 519, 270, 519, 482, 324, 482],
+  [316, 227, 543, 235, 542, 483, 316, 483],
+  [304, 173, 575, 182, 575, 483, 304, 483],
+  [285,  94, 620, 106, 621, 486, 286, 486],
 ];
-const firstWindowFrame = 88;
-const windowFrameStep = 8;
+const firstWindowFrame = 112;
+const windowFrameStep = 4;
 const finalWindowFrame = firstWindowFrame + (windowOutlines.length - 1) * windowFrameStep;
 
 export function initHeroMotion(hero) {
@@ -36,11 +36,10 @@ export function initHeroMotion(hero) {
   const video = scene.querySelector('.hero-video');
   const still = scene.querySelector('.hero-window-still');
   const title = scene.querySelector('.hero-title');
+  const actions = title.querySelector('.hero-actions');
   const aperture = scene.querySelector('.hero-window');
   const room = aperture.querySelector('.hero-window-room');
   const programsRoom = hero.nextElementSibling?.querySelector('.programs-room');
-  const foreground = scene.querySelector('.hero-foreground');
-  const firstPlantFrame = foreground.src;
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const events = new AbortController();
@@ -50,11 +49,11 @@ export function initHeroMotion(hero) {
       roomTitle.querySelector('h2').removeAttribute('id');
       room.append(roomTitle);
     }
-    const frames = [];
     let progress = 0;
     let scrollProgress = 0;
     let displayedFrame = 0;
-    let plantFrameIndex = 0;
+    let renderedFrame = -1;
+    let renderedEntry = -1;
     let width;
     let height;
 
@@ -62,7 +61,16 @@ export function initHeroMotion(hero) {
       const entry = clampProgress((scrollProgress - videoEnd) / (1 - videoEnd));
       const entering = entry > 0;
       const frame = entering ? finalWindowFrame : displayedFrame;
-      title.style.opacity = 1 - ease(clampProgress((frame - 68) / 27));
+      // Scrolling can update several times while the decoder is presenting the same frame.
+      if (frame === renderedFrame && entry === renderedEntry) return;
+      if (frame !== renderedFrame) {
+        camera.style.setProperty('--hero-approach', ease(clampProgress(frame / firstWindowFrame)));
+        const titleFade = clampProgress((frame - (firstWindowFrame - 20)) / 27);
+        title.style.opacity = 1 - ease(titleFade);
+        actions.inert = titleFade === 1;
+      }
+      renderedFrame = frame;
+      renderedEntry = entry;
       hero.toggleAttribute('data-entered-room', entry >= 1);
 
       still.hidden = !entering;
@@ -81,14 +89,18 @@ export function initHeroMotion(hero) {
       const outline = windowOutlines[before].map((pixel, index) =>
         gsap.utils.interpolate(pixel, windowOutlines[after][index], sample - before));
 
-      const cover = Math.max(width / 640, height / 356);
-      const left = (width - 640 * cover) / 2;
-      const top = (height - 356 * cover) / 2;
-      const x = left + (outline[0] + outline[2]) / 2 * cover;
-      const y = top + (outline[3] + outline[11]) / 2 * cover;
+      const cover = Math.max(width / referenceWidth, height / referenceHeight);
+      const left = (width - referenceWidth * cover) / 2;
+      const top = (height - referenceHeight * cover) / 2;
+      // Fit a rectangle entirely inside the slightly skewed opening.
+      const innerLeft = Math.max(outline[0], outline[6]);
+      const innerRight = Math.min(outline[2], outline[4]);
+      const innerTop = Math.max(outline[1], outline[3]);
+      const innerBottom = Math.min(outline[5], outline[7]);
+      const x = left + (innerLeft + innerRight) / 2 * cover;
+      const y = top + (innerTop + innerBottom) / 2 * cover;
       const zoomProgress = ease(entry);
-      // Zoom until the rectangle inside the curtains covers even the viewport corners.
-      const fill = Math.max(width / (110 * cover), height / (174 * cover)) * 1.08;
+      const fill = Math.max(width / ((innerRight - innerLeft) * cover), height / ((innerBottom - innerTop) * cover)) * 1.08;
       const scale = fill ** zoomProgress;
       const shiftX = (width / 2 - x) * zoomProgress;
       const shiftY = (height / 2 - y) * zoomProgress;
@@ -112,11 +124,6 @@ export function initHeroMotion(hero) {
       aperture.style.setProperty('--window-opening', `${opening}px`);
     }
 
-    function showPlantFrame() {
-      const frame = frames[plantFrameIndex];
-      if (frame?.naturalWidth && foreground.src !== frame.src) foreground.src = frame.src;
-    }
-
     function seekVideo() {
       if (video.seeking || !Number.isFinite(video.duration)) return;
 
@@ -131,24 +138,8 @@ export function initHeroMotion(hero) {
       if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
 
       video.hidden = false;
-      if (!frames.length) {
-        for (const url of plantFrameUrls) {
-          const frame = new Image();
-          frame.fetchPriority = 'low';
-          frame.addEventListener('load', showPlantFrame, { signal: events.signal });
-          frame.src = url;
-          frames.push(frame);
-        }
-      }
-
-      const time = video.currentTime;
-      displayedFrame = Math.floor(time * videoFps);
+      displayedFrame = Math.floor(video.currentTime * videoFps);
       renderWindow();
-      plantFrameIndex = Math.floor(time * plantFps) % frames.length;
-      showPlantFrame();
-      // As the camera approaches the window, the foreground leaves the shot.
-      const fade = gsap.utils.mapRange(0.65, 0.95, 1, 0, time / video.duration);
-      foreground.style.opacity = gsap.utils.clamp(0, 1, fade);
 
       // If scrolling continued during this seek, render the newest requested frame next.
       seekVideo();
@@ -156,14 +147,14 @@ export function initHeroMotion(hero) {
 
     function resetMedia() {
       video.hidden = true;
-      foreground.src = firstPlantFrame;
-      foreground.style.removeProperty('opacity');
       delete hero.dataset.heroScroll;
       delete hero.dataset.enteredRoom;
       hero.style.removeProperty('--hero-scroll-distance');
       camera.style.removeProperty('transform');
       camera.style.removeProperty('transform-origin');
       title.style.removeProperty('opacity');
+      camera.style.removeProperty('--hero-approach');
+      actions.inert = false;
       room.style.removeProperty('height');
       roomTitle?.remove();
       still.hidden = true;
@@ -183,6 +174,7 @@ export function initHeroMotion(hero) {
       width = scene.clientWidth;
       height = scene.getBoundingClientRect().height;
       room.style.height = `${programsRoom?.getBoundingClientRect().height || height}px`;
+      renderedFrame = -1;
     }
 
     hero.style.setProperty('--hero-scroll-distance', `${videoScroll + windowScroll}svh`);
@@ -198,19 +190,26 @@ export function initHeroMotion(hero) {
     });
 
     const { signal } = events;
+    const size = new ResizeObserver(() => {
+      measureScene();
+      renderWindow();
+    });
+    size.observe(scene);
     video.addEventListener('loadedmetadata', seekVideo, { signal });
     video.addEventListener('loadeddata', showVideoFrame, { signal });
     video.addEventListener('seeked', showVideoFrame, { signal });
     video.addEventListener('error', () => {
       trigger.kill();
       events.abort();
+      size.disconnect();
       resetMedia();
       ScrollTrigger.refresh();
     }, { signal });
 
     const visibility = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      video.src = heroVideoUrl;
+      const compact = window.matchMedia('(max-width: 1199px), (pointer: coarse)').matches;
+      video.src = compact ? compactVideoUrl : heroVideoUrl;
       visibility.disconnect();
     });
     visibility.observe(scene);
@@ -218,6 +217,7 @@ export function initHeroMotion(hero) {
     return () => {
       visibility.disconnect();
       events.abort();
+      size.disconnect();
       resetMedia();
       if (video.hasAttribute('src')) {
         video.removeAttribute('src');

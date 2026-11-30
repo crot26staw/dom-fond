@@ -99,7 +99,7 @@
   padding: 5.5px 6px;
 }
 
-@media (max-width: 999px) {
+@media (max-width: 1199px) {
   .intro-logo {
     --logo-width: 290.88px;
   }

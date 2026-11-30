@@ -59,12 +59,17 @@ function initStoryCards(section) {
   if (!section) return;
 
   const scene = section.querySelector('.stories-scene');
-  const cards = [...section.querySelectorAll('.story-card')];
-  if (cards.length < 2) return;
   const nextSection = section.nextElementSibling;
   const founder = nextSection?.matches('.founder') ? nextSection : null;
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+  gsap.matchMedia().add({
+    motion: '(prefers-reduced-motion: no-preference)',
+    phone: '(max-width: 599px)',
+  }, ({ conditions: { motion } }) => {
+    if (!motion) return;
+    const cards = [...section.querySelectorAll('.story-card')].filter(card => card.offsetWidth > 0);
+    if (cards.length < 2) return;
+    const faces = cards.map(card => card.querySelector('.story-card-face'));
     section.dataset.storiesScroll = '';
     section.style.setProperty('--stories-scroll-distance', `${65 * cards.length}dvh`);
 
@@ -75,13 +80,14 @@ function initStoryCards(section) {
     const halfTurn = 0.32;
     const sequenceEnd = cards.length + 0.65;
     const flip = gsap.timeline({ defaults: { ease: 'power1.inOut', duration: halfTurn } });
+    flip.set(faces, { rotationX: 0 }, 0);
 
     cards.forEach((card, index) => {
       flip.set(card, { ...stack[index], zIndex: cards.length - index }, 0);
     });
 
     cards.forEach((card, index) => {
-      const face = card.querySelector('.story-card-face');
+      const face = faces[index];
       const swapAt = index + 1;
       const foldAt = swapAt - halfTurn;
       flip.to(card, tucked, foldAt);
@@ -128,6 +134,7 @@ function initStoryCards(section) {
     return () => {
       delete section.dataset.storiesScroll;
       section.style.removeProperty('--stories-scroll-distance');
+      gsap.set(faces, { clearProps: 'transform' });
       cards.forEach((card) => {
         card.inert = false;
         card.removeAttribute('data-active');
@@ -317,30 +324,40 @@ function initLandingHeader(landing) {
 
   const menu = header.querySelector('.landing-menu');
   const nav = menu.querySelector('.landing-nav');
-  const compact = window.matchMedia('(max-width: 1105px)');
+  const compact = window.matchMedia('(max-width: 1199px)');
+  const summary = menu.querySelector('summary');
+  const coveredContent = document.querySelectorAll('[data-landing] > section, .landing-footer');
+  function syncMenu() {
+    const expanded = compact.matches && menu.open;
+    coveredContent.forEach(element => { element.inert = expanded; });
+    summary.setAttribute('aria-label', menu.open ? 'Закрыть меню' : 'Меню');
+  }
   function placeNavigation() {
     menu.open = false;
+    syncMenu();
     menu.hidden = !compact.matches;
     if (compact.matches) menu.append(nav);
     else header.prepend(nav);
   }
   placeNavigation();
   compact.addEventListener('change', placeNavigation);
+  menu.addEventListener('toggle', syncMenu);
 
   menu.addEventListener('click', (event) => {
     if (event.target.closest('a, [data-dialog]')) menu.open = false;
   });
-  menu.addEventListener('keydown', (event) => {
+  header.addEventListener('keydown', (event) => {
     if (event.key === 'Escape' && menu.open) {
       menu.open = false;
-      menu.querySelector('summary').focus();
+      summary.focus();
     }
   });
   document.addEventListener('pointerdown', (event) => {
-    if (menu.open && !menu.contains(event.target)) menu.open = false;
+    if (menu.open && !header.contains(event.target)) menu.open = false;
   });
-  menu.addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !menu.contains(event.relatedTarget)) menu.open = false;
+  header.querySelector('.landing-logo').addEventListener('click', () => { menu.open = false; });
+  header.addEventListener('focusout', (event) => {
+    if (event.relatedTarget && !header.contains(event.relatedTarget)) menu.open = false;
   });
 }
 
@@ -493,25 +510,43 @@ function initNumbers(section) {
 
   gsap.matchMedia().add({
     motion: '(prefers-reduced-motion: no-preference)',
-    narrow: '(max-width: 999px)',
-  }, ({ conditions: { motion, narrow } }) => {
+    compact: '(max-width: 1199px)',
+  }, ({ conditions: { motion, compact } }) => {
     if (!motion) {
       viewport.tabIndex = 0;
       return () => viewport.removeAttribute('tabindex');
     }
 
     section.dataset.numbersScroll = '';
-    section.style.setProperty('--numbers-scroll-distance', `${cards.length * 55}dvh`);
-
-    function railOffset(index) {
-      const cardOffset = cards[index].offsetLeft - cards[0].offsetLeft;
-      return Math.min(cardOffset, Math.max(0, track.offsetWidth - viewport.clientWidth));
+    if (compact) {
+      const travel = () => Math.max(0, track.offsetWidth - viewport.clientWidth);
+      function measureTravel() {
+        section.style.setProperty('--numbers-scroll-distance', `${travel()}px`);
+      }
+      viewport.scrollLeft = 0;
+      measureTravel();
+      const slide = gsap.fromTo(track, { x: 0 }, { x: () => -travel(), ease: 'none' });
+      const railTrigger = ScrollTrigger.create({
+        trigger: section,
+        start: 'top top',
+        end: () => `+=${travel()}`,
+        animation: slide,
+        scrub: true,
+        invalidateOnRefresh: true,
+        onRefreshInit: measureTravel,
+      });
+      addHandoff?.(railTrigger);
+      return () => {
+        delete section.dataset.numbersScroll;
+        section.style.removeProperty('--numbers-scroll-distance');
+      };
     }
+
+    section.style.setProperty('--numbers-scroll-distance', `${cards.length * 55}dvh`);
 
     const cardDuration = 0.94;
     const cardStagger = 0.88;
     const rise = gsap.timeline({ defaults: { duration: cardDuration, ease: 'power2.out' } });
-    if (narrow) rise.set(viewport, { scrollLeft: 0, '--numbers-deck-pan': '0px' }, 0);
 
     cards.forEach((card, index) => {
       const start = 0.12 + index * cardStagger;
@@ -520,10 +555,7 @@ function initNumbers(section) {
       if (index > 0) rise.set(card, { opacity: 1 }, start - cardStagger);
 
       rise.fromTo(card, {
-        x: () => {
-          const width = narrow ? viewport.clientWidth : track.offsetWidth;
-          return (width - card.offsetWidth) / 2 - card.offsetLeft;
-        },
+        x: () => (track.offsetWidth - card.offsetWidth) / 2 - card.offsetLeft,
         y: () => {
           const height = face.offsetHeight;
           const finalTop = track.offsetTop + (track.offsetHeight - height) / 2;
@@ -532,26 +564,7 @@ function initNumbers(section) {
         },
         '--numbers-deck-follow': 1,
       }, { x: 0, y: 0, '--numbers-deck-follow': 0 }, start);
-
-      if (narrow && index > 0) {
-        rise.fromTo(viewport, {
-          scrollLeft: () => railOffset(index - 1),
-          '--numbers-deck-pan': () => `${railOffset(index - 1)}px`,
-        }, {
-          scrollLeft: () => railOffset(index),
-          '--numbers-deck-pan': () => `${railOffset(index)}px`,
-          immediateRender: false,
-        }, start);
-      }
     });
-
-    function syncRail({ progress }) {
-      if (!narrow) return;
-      const settled = progress === 1;
-      section.toggleAttribute('data-numbers-settled', settled);
-      if (settled) viewport.tabIndex = 0;
-      else viewport.removeAttribute('tabindex');
-    }
 
     const riseTrigger = ScrollTrigger.create({
       trigger: section,
@@ -560,17 +573,12 @@ function initNumbers(section) {
       animation: rise,
       scrub: true,
       invalidateOnRefresh: true,
-      onUpdate: syncRail,
-      onRefresh: syncRail,
     });
     addHandoff?.(riseTrigger);
 
     return () => {
       delete section.dataset.numbersScroll;
-      delete section.dataset.numbersSettled;
       section.style.removeProperty('--numbers-scroll-distance');
-      viewport.removeAttribute('tabindex');
-      viewport.scrollLeft = 0;
     };
   });
 }
@@ -626,7 +634,7 @@ function initDocumentPreview(list) {
   const rows = [...list.querySelectorAll('.document-row')];
   const preview = list.querySelector('.document-preview');
   const titleBox = preview.querySelector('.document-preview-titles');
-  const desktop = window.matchMedia('(min-width: 1000px)');
+  const desktop = window.matchMedia('(min-width: 1200px)');
   const titles = new Map(rows.map((row, index) => {
     const title = index === 0 ? titleBox.firstElementChild : document.createElement('strong');
     title.textContent = row.dataset.previewTitle ?? row.querySelector('h4').textContent;
@@ -760,8 +768,8 @@ function initBreadScene(section) {
   const previousBackground = previous?.querySelector('.scene-image');
   const motion = '(prefers-reduced-motion: no-preference)';
   const pinSizes = [
-    '(min-width: 1000px) and (min-height: 520px)',
-    '(min-width: 600px) and (max-width: 999px) and (min-height: 800px)',
+    '(min-width: 1200px) and (min-height: 520px)',
+    '(min-width: 600px) and (max-width: 1199px) and (min-height: 600px)',
     '(max-width: 599px) and (min-height: 665px)',
   ];
 

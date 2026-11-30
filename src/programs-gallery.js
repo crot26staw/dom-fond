@@ -94,24 +94,29 @@ export function initProgramsGallery(gallery) {
   const intro = scene.querySelector('.programs-intro');
   const track = gallery.firstElementChild;
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const canvas = document.createElement('canvas');
-    const context = canvas.getContext('2d');
-    if (!context) return;
-    canvas.className = 'programs-wave';
-    canvas.setAttribute('aria-hidden', 'true');
+  gsap.matchMedia().add({
+    motion: '(prefers-reduced-motion: no-preference)',
+    compact: '(max-width: 1199px)',
+  }, ({ conditions: { motion, compact } }) => {
+    if (!motion) return;
+    const canvas = compact ? null : document.createElement('canvas');
+    const context = canvas?.getContext('2d');
+    if (context) {
+      canvas.className = 'programs-wave';
+      canvas.setAttribute('aria-hidden', 'true');
+      gallery.prepend(canvas);
+    }
 
     const cards = [...track.children].map((element) => ({
       element,
       media: element.querySelector('.program-card-media'),
       image: element.querySelector('img'),
       copy: element.querySelector('.program-copy'),
-      texture: document.createElement('canvas'),
+      texture: context ? document.createElement('canvas') : null,
       ready: false,
     }));
 
     gallery.scrollLeft = 0;
-    gallery.prepend(canvas);
     section.setAttribute('data-programs-scroll', '');
     const moveTrack = gsap.quickSetter(track, 'x', 'px');
     let width = 0;
@@ -121,7 +126,6 @@ export function initProgramsGallery(gallery) {
     let ribbonRadius = 0;
     let startOffset = 0;
     let introThreshold = 0;
-    let desktop = false;
     let distance = 0;
     let entryDistance = 0;
     let trackStartScroll = 0;
@@ -169,12 +173,13 @@ export function initProgramsGallery(gallery) {
     function render() {
       const offset = width - distance * position;
       moveTrack(offset - startOffset);
-      const trackOpacity = desktop
+      const trackOpacity = !compact
         ? gsap.utils.clamp(0, 1, (offset - introThreshold) / Math.max(1, startOffset - introThreshold))
         : 1;
       curtain.style.opacity = smoothStep(0.07, roomFadeEnd, entryProgress);
       intro.style.opacity = smoothStep(roomFadeEnd, 1, entryProgress) * trackOpacity;
 
+      if (!context) return;
       if (document.fonts.status === 'loading' || !cards.every((card) => card.ready || (card.ready = cacheCard(card, ratio)))) {
         gallery.removeAttribute('data-bending');
         return;
@@ -223,35 +228,20 @@ export function initProgramsGallery(gallery) {
       const gap = pixels('--programs-heading-gap');
       const headingBottom = heading.getBoundingClientRect().bottom - scene.getBoundingClientRect().top;
       minHeight = pixels('--program-card-min-height');
-      maxHeight = pixels('--program-card-max-height');
       ribbonRadius = width / 2 - 0.75 * rootSize;
-      gallery.style.setProperty('--programs-card-top', `${headingBottom + gap}px`);
-      if (width < 600) {
-        const introTop = headingBottom + Math.max(0, (gap - intro.offsetHeight) / 2);
-        intro.style.top = `${introTop}px`;
-      } else {
-        intro.style.removeProperty('top');
-      }
-      ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      ratio = canvas.width / width;
-      canvas.height = Math.round(gallery.clientHeight * ratio);
-      edgeShade = context.createLinearGradient(0, 0, canvas.width, 0);
-      edgeShade.addColorStop(0, 'rgb(0 0 0 / 14%)');
-      edgeShade.addColorStop(0.38, 'transparent');
-      edgeShade.addColorStop(0.62, 'transparent');
-      edgeShade.addColorStop(1, 'rgb(0 0 0 / 14%)');
-      desktop = width >= 1000;
+      const cardTop = width < 600 ? gallery.offsetTop : headingBottom + gap;
+      gallery.style.setProperty('--programs-card-top', `${cardTop}px`);
+      maxHeight = cards[0].element.offsetHeight;
       startOffset = parseFloat(getComputedStyle(track).marginInlineStart);
       introThreshold = intro.offsetLeft + intro.offsetWidth + 0.5625 * rootSize + width * 0.035;
       const gutter = pixels('--programs-gutter');
       const lastCardWidth = cards.at(-1).element.offsetWidth;
-      const endGutter = Math.max(gutter, (width - lastCardWidth) / 2);
+      const endGutter = compact ? gutter : Math.max(gutter, (width - lastCardWidth) / 2);
       const endOffset = Math.min(gutter, width - track.offsetWidth - endGutter);
       const arrivalDistance = width - startOffset;
       const galleryDistance = Math.max(0, startOffset - endOffset);
       distance = arrivalDistance + galleryDistance;
-      const contentHeight = headingBottom + gap + maxHeight + pixels('--programs-bottom-gap');
+      const contentHeight = cardTop + maxHeight + pixels('--programs-bottom-gap');
       section.style.setProperty('--programs-content-height', `${contentHeight}px`);
       const sceneHeight = scene.getBoundingClientRect().height;
       const visibleHeight = Math.min(sceneHeight, window.innerHeight);
@@ -265,6 +255,17 @@ export function initProgramsGallery(gallery) {
       firstCardScroll = trackStartScroll + trackScroll * arrivalDistance / distance;
       scrollDistance = trackStartScroll + trackScroll;
       section.style.setProperty('--programs-scroll-distance', `${scrollDistance}px`);
+
+      if (!context) return;
+      ratio = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.round(width * ratio);
+      ratio = canvas.width / width;
+      canvas.height = Math.round(gallery.clientHeight * ratio);
+      edgeShade = context.createLinearGradient(0, 0, canvas.width, 0);
+      edgeShade.addColorStop(0, 'rgb(0 0 0 / 14%)');
+      edgeShade.addColorStop(0.38, 'transparent');
+      edgeShade.addColorStop(0.62, 'transparent');
+      edgeShade.addColorStop(1, 'rgb(0 0 0 / 14%)');
 
       const trackBounds = track.getBoundingClientRect();
       const galleryBounds = gallery.getBoundingClientRect();
@@ -317,7 +318,10 @@ export function initProgramsGallery(gallery) {
       refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
     });
     layoutResize.observe(heading);
-    layoutResize.observe(scene);
+    // On compact screens the browser toolbar changes the scene height throughout a swipe.
+    // Refresh for changes to the actual cards and copy, which determine the track geometry.
+    layoutResize.observe(compact ? gallery : scene);
+    if (compact) layoutResize.observe(intro);
 
     return () => {
       trigger.kill();
@@ -330,10 +334,9 @@ export function initProgramsGallery(gallery) {
       section.style.removeProperty('--programs-scroll-distance');
       curtain.style.removeProperty('opacity');
       intro.style.removeProperty('opacity');
-      intro.style.removeProperty('top');
       gallery.style.removeProperty('--programs-card-top');
       track.style.removeProperty('transform');
-      canvas.remove();
+      canvas?.remove();
     };
   });
 }
