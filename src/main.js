@@ -89,7 +89,7 @@ function initStoryCards(section) {
     if (cards.length < 2) return;
     const faces = cards.map(card => card.querySelector('.story-card-face'));
     section.dataset.storiesScroll = '';
-    section.style.setProperty('--stories-scroll-distance', `${65 * cards.length}dvh`);
+    section.style.setProperty('--stories-scroll-distance', `${65 * cards.length}svh`);
 
     const stack = cards.map((_, depth) => depth === 0
       ? { xPercent: -2, yPercent: 7, rotation: -4, scale: 1 }
@@ -497,7 +497,7 @@ function initAboutSteps(section) {
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     section.dataset.aboutScroll = '';
-    section.style.setProperty('--about-scroll-distance', `${steps.length * 75}dvh`);
+    section.style.setProperty('--about-scroll-distance', `${steps.length * 75}svh`);
     const stepsTrigger = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
@@ -563,7 +563,7 @@ function initNumbers(section) {
       };
     }
 
-    section.style.setProperty('--numbers-scroll-distance', `${cards.length * 55}dvh`);
+    section.style.setProperty('--numbers-scroll-distance', `${cards.length * 55}svh`);
 
     const cardDuration = 0.94;
     const cardStagger = 0.88;

@@ -107,7 +107,7 @@ body:has([data-landing]) {
   --body: Manrope, sans-serif;
   --serif: Oranienbaum, Georgia, serif;
   --founder-height: 800px;
-  --founder-overlap: min(100dvh, var(--founder-height));
+  --founder-overlap: min(100lvh, var(--founder-height));
   font-family: var(--body);
   color: var(--ink);
 }
@@ -966,8 +966,8 @@ body:has([data-landing]) {
 }
 
 .stories {
-  --stories-screen-height: max(100dvh, 420px);
-  --story-card-width: min(550px, calc(100vw - 48px), 76dvh);
+  --stories-screen-height: max(100lvh, 420px);
+  --story-card-width: min(550px, calc(100vw - 48px), 76svh);
   position: relative;
   isolation: isolate;
   width: min(100%, 100vw);
@@ -978,7 +978,7 @@ body:has([data-landing]) {
   display: grid;
   align-content: center;
   justify-items: center;
-  row-gap: clamp(28px, 6.8dvh, 87px);
+  row-gap: clamp(28px, 6.8svh, 87px);
   height: auto;
   min-height: var(--stories-screen-height);
   padding-block: 56px;
@@ -995,7 +995,7 @@ body:has([data-landing]) {
 
 .stories[data-stories-scroll] .stories-scene {
   position: sticky;
-  top: calc(100dvh - var(--stories-screen-height));
+  top: calc(100lvh - var(--stories-screen-height));
   height: var(--stories-screen-height);
   padding-block: 0;
 }
@@ -1215,7 +1215,7 @@ body:has([data-landing]) {
 
 @media (min-width: 600px) and (max-width: 1199px) {
   .stories-scene {
-    row-gap: min(8.5dvh, 87px);
+    row-gap: min(8.5svh, 87px);
   }
 
   .stories[data-stories-scroll] .story-cards {
@@ -1366,16 +1366,17 @@ body:has([data-landing]) {
   width: min(100%, 100vw);
 }
 
+/* Keep the handoff and the horizontal rail in the same place when the URL bar moves. */
 .about-scene {
   --about-gutter: clamp(16px, 3.5vw, 50px);
-  --about-top: min(120px, 12dvh);
-  --about-art-size: min(500px, 38vw, max(96px, calc(94dvh - var(--about-top) - 100px)));
+  --about-top: min(120px, 12svh);
+  --about-art-size: min(500px, 38vw, max(96px, calc(94svh - var(--about-top) - 100px)));
   display: grid;
   grid-template-rows: auto 1fr;
   justify-items: center;
-  gap: min(24px, 3dvh);
-  min-height: 100dvh;
-  padding: var(--about-top) var(--about-gutter) min(24px, 3dvh);
+  gap: min(24px, 3svh);
+  min-height: 100svh;
+  padding: var(--about-top) var(--about-gutter) min(24px, 3svh);
   background: inherit;
 }
 
@@ -1395,7 +1396,7 @@ body:has([data-landing]) {
 }
 
 .about-scene .section-title h2 {
-  font-size: clamp(22px, min(8.6vw, 9dvh), 44px);
+  font-size: clamp(22px, min(8.6vw, 9svh), 44px);
 }
 
 .about-layout {
@@ -1432,7 +1433,7 @@ body:has([data-landing]) {
   grid-area: steps;
   display: grid;
   justify-items: start;
-  gap: min(16px, 4dvh);
+  gap: min(16px, 4svh);
 }
 
 .about-steps button {
@@ -1440,7 +1441,7 @@ body:has([data-landing]) {
   border: 0;
   background: transparent;
   color: rgb(111 96 85 / 50%);
-  font: 600 clamp(16px, 5dvh, 20px) / 1.2 var(--display);
+  font: 600 clamp(16px, 5svh, 20px) / 1.2 var(--display);
   text-align: left;
   cursor: pointer;
 }
@@ -1504,10 +1505,10 @@ body:has([data-landing]) {
 @media (max-width: 1199px) and (max-aspect-ratio: 4 / 3) {
   .about-scene {
     --about-gutter: 16px;
-    --about-art-size: min(500px, calc(100vw - 2 * var(--about-gutter)), max(90px, calc(74dvh - 205px)));
+    --about-art-size: min(500px, calc(100vw - 2 * var(--about-gutter)), max(90px, calc(74svh - 205px)));
     grid-template-rows: auto auto;
     align-content: start;
-    gap: min(32px, 4dvh);
+    gap: min(32px, 4svh);
   }
 
   .about-layout {
@@ -1520,7 +1521,7 @@ body:has([data-landing]) {
     align-items: start;
     justify-self: center;
     width: min(100%, 343px);
-    margin-top: min(32px, 4dvh);
+    margin-top: min(32px, 4svh);
     text-align: center;
   }
 
@@ -1540,7 +1541,7 @@ body:has([data-landing]) {
 
 @media (max-height: 500px) {
   .about-scene {
-    --about-top: 7dvh;
+    --about-top: 7svh;
   }
 }
 
@@ -1561,14 +1562,14 @@ body:has([data-landing]) {
 
 .numbers-scene {
   --numbers-top: 120px;
-  --numbers-title-size: min(44px, 11dvh);
+  --numbers-title-size: min(44px, 11svh);
   --numbers-title-height: calc(28px + 0.8 * var(--numbers-title-size));
-  --numbers-house-gap: clamp(12px, calc((100dvh - 300px) * 0.2), 75px);
-  --numbers-house-max-height: 67.75dvh;
+  --numbers-house-gap: clamp(12px, calc((100svh - 300px) * 0.2), 75px);
+  --numbers-house-max-height: 67.75svh;
   --numbers-card-floor: 6.375%;
   --numbers-card-aspect: calc(323 / 380);
   --numbers-card-max-width: min(323px, calc((100vw - 72px) / 4.161));
-  --numbers-card-max-height: min(47.5dvh, max(96px, calc(100dvh - var(--numbers-top) - var(--numbers-title-height) - 64px)));
+  --numbers-card-max-height: min(47.5svh, max(96px, calc(100svh - var(--numbers-top) - var(--numbers-title-height) - 64px)));
   --numbers-card-width: min(var(--numbers-card-max-width), var(--numbers-card-max-height) * var(--numbers-card-aspect));
   --numbers-card-height: calc(var(--numbers-card-width) / var(--numbers-card-aspect));
   --numbers-card-padding: min(32px, calc(var(--numbers-card-width) * 32 / 323), calc(var(--numbers-card-height) * 32 / 380));
@@ -1580,7 +1581,7 @@ body:has([data-landing]) {
   grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   gap: var(--numbers-house-gap);
-  height: 100dvh;
+  height: 100svh;
   padding-top: var(--numbers-top);
   overflow: hidden;
 }
@@ -1696,7 +1697,7 @@ body:has([data-landing]) {
 @media (max-width: 1199px) {
   .numbers-scene {
     --numbers-rail-inset: 20px;
-    --numbers-house-max-height: 68.4dvh;
+    --numbers-house-max-height: 68.4svh;
     --numbers-house-gap: 12px;
     --numbers-card-floor: 5%;
     --numbers-card-max-width: min(323px, calc(100vw - 2 * var(--numbers-rail-inset)));
@@ -1737,7 +1738,7 @@ body:has([data-landing]) {
 @media (max-width: 599px) {
   .numbers-scene {
     --numbers-top: 100px;
-    --numbers-title-size: min(32px, 11dvh);
+    --numbers-title-size: min(32px, 11svh);
     --numbers-rail-inset: 16px;
     --numbers-card-floor: 4.3%;
     --numbers-card-aspect: calc(290 / 320);
@@ -1752,7 +1753,7 @@ body:has([data-landing]) {
     top: 50%;
     left: 50%;
     translate: -50% -50%;
-    height: min(91.1vw, 56dvh);
+    height: min(91.1vw, 56svh);
   }
 
   .number-card {

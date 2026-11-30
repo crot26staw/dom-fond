@@ -252,7 +252,9 @@ export function initProgramsGallery(gallery, observeReveals) {
       const contentHeight = cardTop + maxHeight + pixels('--programs-bottom-gap');
       section.style.setProperty('--programs-content-height', `${contentHeight}px`);
       const sceneHeight = scene.getBoundingClientRect().height;
-      const visibleHeight = Math.min(sceneHeight, window.innerHeight);
+      // The pin's top inset accounts for content taller than its stable viewport.
+      // Recomputing with innerHeight here shifts every later section on mobile.
+      const visibleHeight = sceneHeight + parseFloat(getComputedStyle(scene).top);
       entryDistance = Math.round(visibleHeight * 0.78);
       trackStartScroll = entryDistance * roomFadeEnd;
       // Keep the gallery's scroll rate across the whole track, including the way in.
