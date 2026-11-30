@@ -2142,8 +2142,9 @@ body:has([data-landing]) {
 
 .bread {
   --bread-image: url("./assets/bread-frame2136143166.webp");
-  --bread-height: max(520px, 100dvh);
-  --bread-pin-top: max(0px, (100dvh - var(--bread-height)) / 2);
+  /* Keep the sticky inset and its scroll trigger aligned as the mobile toolbar moves. */
+  --bread-height: max(520px, 100svh);
+  --bread-pin-top: max(0px, (100svh - var(--bread-height)) / 2);
   --bread-scroll-distance: 90svh;
   --bread-gutter: clamp(24px, 3.472vw, 50px);
   --bread-watch-start: 48.125%;
