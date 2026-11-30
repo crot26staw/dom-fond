@@ -84,13 +84,13 @@ function cacheCard(card, ratio) {
   return true;
 }
 
-export function initProgramsGallery(gallery) {
+export function initProgramsGallery(gallery, observeReveals) {
   if (!gallery) return;
 
   const section = gallery.closest('.programs');
   const scene = gallery.closest('.programs-scene');
   const curtain = scene.querySelector('.programs-curtain');
-  const heading = scene.querySelector('.programs-title h2');
+  const title = scene.querySelector('.programs-title');
   const intro = scene.querySelector('.programs-intro');
   const track = gallery.firstElementChild;
 
@@ -99,22 +99,26 @@ export function initProgramsGallery(gallery) {
     compact: '(max-width: 1199px)',
   }, ({ conditions: { motion, compact } }) => {
     if (!motion) return;
-    const canvas = compact ? null : document.createElement('canvas');
-    const context = canvas?.getContext('2d');
-    if (context) {
-      canvas.className = 'programs-wave';
-      canvas.setAttribute('aria-hidden', 'true');
-      gallery.prepend(canvas);
-    }
-
-    const cards = [...track.children].map((element) => ({
-      element,
-      media: element.querySelector('.program-card-media'),
-      image: element.querySelector('img'),
-      copy: element.querySelector('.program-copy'),
-      texture: context ? document.createElement('canvas') : null,
-      ready: false,
-    }));
+    // Each surface belongs to its card so the compositor can reveal its photo
+    // and caption together while the existing ribbon continues to follow scroll.
+    const cards = [...track.children].map((element) => {
+      const canvas = compact ? null : document.createElement('canvas');
+      const context = canvas?.getContext('2d');
+      if (context) {
+        canvas.className = 'programs-wave';
+        canvas.setAttribute('aria-hidden', 'true');
+        element.prepend(canvas);
+      }
+      return {
+        element, canvas, context,
+        media: element.querySelector('.program-card-media'),
+        image: element.querySelector('img'),
+        copy: element.querySelector('.program-copy'),
+        texture: context ? document.createElement('canvas') : null,
+        ready: false,
+      };
+    });
+    const bendCards = cards.every(card => card.context);
 
     gallery.scrollLeft = 0;
     section.setAttribute('data-programs-scroll', '');
@@ -148,7 +152,7 @@ export function initProgramsGallery(gallery) {
       };
     }
 
-    function clipCard(left, right, radius) {
+    function clipCard(context, left, right, radius) {
       const first = left + radius;
       const last = right - radius;
       const start = ribbonAt(first);
@@ -178,26 +182,31 @@ export function initProgramsGallery(gallery) {
         : 1;
       curtain.style.opacity = smoothStep(0.07, roomFadeEnd, entryProgress);
       intro.style.opacity = smoothStep(roomFadeEnd, 1, entryProgress) * trackOpacity;
+      if (entryProgress > roomFadeEnd && trackOpacity > 0 && !intro.hasAttribute('data-reveal')) {
+        intro.setAttribute('data-reveal', '');
+        observeReveals(intro);
+      }
 
-      if (!context) return;
+      if (!bendCards) return;
       if (document.fonts.status === 'loading' || !cards.every((card) => card.ready || (card.ready = cacheCard(card, ratio)))) {
         gallery.removeAttribute('data-bending');
         return;
       }
 
-      context.clearRect(0, 0, canvas.width, canvas.height);
+      const viewportWidth = Math.round(width * ratio);
       const step = Math.max(1, Math.round(3 * ratio));
-      cards.forEach(({ texture, image, crop, radius, left, top }) => {
+      cards.forEach(({ context, texture, image, crop, radius, left }) => {
         const x = Math.round((left + offset) * ratio);
-        if (x >= canvas.width || x + texture.width <= 0) return;
+        if (x >= viewportWidth || x + texture.width <= 0) return;
+        context.clearRect(0, 0, texture.width, texture.height);
         context.save();
-        context.translate(0, top * ratio);
-        clipCard(x, x + texture.width, radius);
+        context.translate(-x, 0);
+        clipCard(context, x, x + texture.width, radius);
         context.drawImage(image, ...crop, x, 0, texture.width, texture.height);
 
         // Only the caption and its shade follow the ribbon surface.
         const start = Math.max(0, Math.floor(-x / step) * step);
-        const end = Math.min(texture.width, canvas.width - x);
+        const end = Math.min(texture.width, viewportWidth - x);
         for (let column = start; column < end; column += step) {
           const span = Math.min(step, texture.width - column);
           const center = column + span / 2;
@@ -207,12 +216,11 @@ export function initProgramsGallery(gallery) {
             x + column, ribbon.top, span, ribbon.bottom - ribbon.top,
           );
         }
+        context.globalCompositeOperation = 'source-atop';
+        context.fillStyle = edgeShade;
+        context.fillRect(x, 0, texture.width, texture.height);
         context.restore();
       });
-      context.globalCompositeOperation = 'source-atop';
-      context.fillStyle = edgeShade;
-      context.fillRect(0, 0, canvas.width, canvas.height);
-      context.globalCompositeOperation = 'source-over';
       gallery.setAttribute('data-bending', '');
     }
 
@@ -226,7 +234,7 @@ export function initProgramsGallery(gallery) {
         return parseFloat(length) * (length.endsWith('rem') ? rootSize : 1);
       };
       const gap = pixels('--programs-heading-gap');
-      const headingBottom = heading.getBoundingClientRect().bottom - scene.getBoundingClientRect().top;
+      const headingBottom = title.getBoundingClientRect().bottom - scene.getBoundingClientRect().top;
       minHeight = pixels('--program-card-min-height');
       ribbonRadius = width / 2 - 0.75 * rootSize;
       const cardTop = width < 600 ? gallery.offsetTop : headingBottom + gap;
@@ -256,26 +264,24 @@ export function initProgramsGallery(gallery) {
       scrollDistance = trackStartScroll + trackScroll;
       section.style.setProperty('--programs-scroll-distance', `${scrollDistance}px`);
 
-      if (!context) return;
-      ratio = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.round(width * ratio);
-      ratio = canvas.width / width;
-      canvas.height = Math.round(gallery.clientHeight * ratio);
-      edgeShade = context.createLinearGradient(0, 0, canvas.width, 0);
+      if (!bendCards) return;
+      const viewportWidth = Math.round(width * Math.min(window.devicePixelRatio || 1, 2));
+      ratio = viewportWidth / width;
+      edgeShade = cards[0].context.createLinearGradient(0, 0, viewportWidth, 0);
       edgeShade.addColorStop(0, 'rgb(0 0 0 / 14%)');
       edgeShade.addColorStop(0.38, 'transparent');
       edgeShade.addColorStop(0.62, 'transparent');
       edgeShade.addColorStop(1, 'rgb(0 0 0 / 14%)');
 
       const trackBounds = track.getBoundingClientRect();
-      const galleryBounds = gallery.getBoundingClientRect();
       cards.forEach((card) => {
         const bounds = card.element.getBoundingClientRect();
         const media = card.media.getBoundingClientRect();
         card.left = bounds.left - trackBounds.left;
-        card.top = bounds.top - galleryBounds.top;
         card.texture.width = Math.round(media.width * ratio);
         card.texture.height = Math.round(media.height * ratio);
+        card.canvas.width = card.texture.width;
+        card.canvas.height = card.texture.height;
         card.ready = false;
       });
     }
@@ -317,7 +323,7 @@ export function initProgramsGallery(gallery) {
       cancelAnimationFrame(refreshFrame);
       refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
     });
-    layoutResize.observe(heading);
+    layoutResize.observe(title);
     // On compact screens the browser toolbar changes the scene height throughout a swipe.
     // Refresh for changes to the actual cards and copy, which determine the track geometry.
     layoutResize.observe(compact ? gallery : scene);
@@ -336,7 +342,7 @@ export function initProgramsGallery(gallery) {
       intro.style.removeProperty('opacity');
       gallery.style.removeProperty('--programs-card-top');
       track.style.removeProperty('transform');
-      canvas?.remove();
+      cards.forEach(card => card.canvas?.remove());
     };
   });
 }

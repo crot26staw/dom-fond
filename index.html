@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="./src/styles.css" />
     <link rel="stylesheet" href="./src/hero-intro.css" />
     <title>Благотворительный фонд «ДОМ»</title>
   </head>
@@ -10,52 +11,52 @@
     <main class="landing" data-landing id="top">
       <audio id="background-music" src="./60655cdca47ed56e7802f58.mp3" preload="none"></audio>
       <header class="landing-header">
-        <a class="landing-logo" href="#top" aria-label="Фонд ДОМ — начало страницы">
+        <a class="landing-logo" data-reveal href="#top" aria-label="Фонд ДОМ — начало страницы">
           <picture>
             <source media="(max-width: 1199px)" srcset="./src/assets/header-logo-compact.svg" width="130" height="32" />
             <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
           </picture>
         </a>
-        <div class="landing-actions">
-          <button class="pill pill-sound" type="button" aria-label="Фоновая музыка" aria-controls="background-music" aria-pressed="false">
+        <div class="landing-actions" data-reveal-group>
+          <button class="pill pill-sound" data-reveal type="button" aria-label="Фоновая музыка" aria-controls="background-music" aria-pressed="false">
             <img src="./src/assets/music.svg" alt="" width="24" height="18" />
           </button>
-          <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
-          <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
+          <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
+          <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
           <details class="landing-menu" data-lenis-prevent>
-            <summary aria-label="Меню">
+            <summary data-reveal aria-label="Меню">
               <img src="./src/assets/program-menu.svg" alt="" width="24" height="24" />
             </summary>
-            <nav class="landing-nav" aria-label="Главная навигация">
-              <a class="pill pill-outline" href="#programs">Программы</a>
-              <a class="pill pill-outline" href="#foundation">Фонд</a>
-              <a class="pill pill-outline" href="#transparency">Прозрачность</a>
-              <a class="pill pill-outline" href="#faq">Вопросы</a>
-              <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
-              <button class="pill pill-outline" type="button" aria-controls="background-music" aria-pressed="false">Фоновая музыка</button>
+            <nav class="landing-nav" data-reveal-group aria-label="Главная навигация">
+              <a class="pill pill-outline" data-reveal href="#programs">Программы</a>
+              <a class="pill pill-outline" data-reveal href="#foundation">Фонд</a>
+              <a class="pill pill-outline" data-reveal href="#transparency">Прозрачность</a>
+              <a class="pill pill-outline" data-reveal href="#faq">Вопросы</a>
+              <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
+              <button class="pill pill-outline" data-reveal type="button" aria-controls="background-music" aria-pressed="false">Фоновая музыка</button>
             </nav>
-            <nav class="compact-menu" aria-label="Навигация по фонду">
+            <nav class="compact-menu" data-reveal-group aria-label="Навигация по фонду">
               <div class="compact-menu-links">
-                <div class="footer-nav">
+                <div class="footer-nav" data-reveal>
                   <span>Фонд</span>
                   <a href="#foundation">О нас</a>
                   <a href="#endowment">Эндаумент</a>
                   <a href="#programs">Программы</a>
                 </div>
-                <div class="footer-nav">
+                <div class="footer-nav" data-reveal>
                   <span>Помочь</span>
                   <button type="button" data-dialog="donate">Пожертвовать</button>
                   <button type="button" data-dialog="donate">Хочу помочь</button>
                 </div>
-                <div class="footer-nav compact-menu-contact">
+                <div class="footer-nav compact-menu-contact" data-reveal>
                   <span>Связь</span>
                   <a href="mailto:info@dom-fund.ru">info@dom-fund.ru</a>
                   <a href="https://t.me/dom_fund">Telegram @dom_fund</a>
                 </div>
               </div>
               <div class="compact-menu-actions">
-                <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
-                <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
+                <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
+                <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
               </div>
             </nav>
           </details>
@@ -63,7 +64,7 @@
       </header>
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-scene scene">
-          <div class="hero-camera">
+          <div class="hero-camera" data-reveal>
             <picture>
               <source media="(max-width: 599px)" srcset="./src/assets/hero-scroll-poster-mobile.webp" />
               <img class="scene-image" src="./src/assets/hero-scroll-poster.webp" alt="" fetchpriority="high" />
@@ -78,11 +79,11 @@
             <div class="room-view hero-window-room"></div>
           </div>
           <div class="hero-title">
-            <h1 id="hero-title"><img src="./src/assets/tagline.svg" alt="Дом, который оберегает каждого" /></h1>
-            <p>Благотворительный фонд «ДОМ»</p>
+            <h1 data-reveal id="hero-title"><img src="./src/assets/tagline.svg" alt="Дом, который оберегает каждого" /></h1>
+            <p data-reveal>Благотворительный фонд «ДОМ»</p>
             <div class="hero-actions">
-              <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
-              <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
+              <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
+              <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
             </div>
           </div>
         </div>
@@ -94,7 +95,7 @@
             <img class="intro-wordmark" src="./src/assets/preloader-wordmark.svg" width="368" height="75" alt="" />
             <span class="intro-window"><i></i><i></i><i></i><i></i></span>
           </div>
-          <p class="intro-sound">
+          <p class="intro-sound" data-reveal>
             <img src="./src/assets/preloader-headphones.svg" width="20" height="21" alt="" />
             <span>Включите звук для наилучшего<br />погружения</span>
           </p>
@@ -112,8 +113,8 @@
           </div>
           <p class="programs-intro">Весь доход от целевого капитала идёт туда, где он нужен сейчас. <br />5 направлений — один общий дом.</p>
           <div class="programs-gallery" data-programs-gallery role="region" aria-label="Галерея программ" tabindex="0">
-            <div class="programs-cards">
-              <article class="program-card">
+            <div class="programs-cards" data-reveal-group>
+              <article class="program-card" data-reveal>
                 <div class="program-card-media">
                   <img src="./src/assets/program-children.webp" alt="" />
                 </div>
@@ -122,7 +123,7 @@
                   <p>Поддержка детей-сирот<br />и&nbsp;воспитанников детских домов, приютов и&nbsp;замещающих семей</p>
                 </div>
               </article>
-              <article class="program-card">
+              <article class="program-card" data-reveal>
                 <div class="program-card-media">
                   <img src="./src/assets/program-hardship.webp" alt="" />
                 </div>
@@ -131,7 +132,7 @@
                   <p>Продукты, одежда, юридическая и психологическая помощь нуждающимся</p>
                 </div>
               </article>
-              <article class="program-card program-card-special-needs">
+              <article class="program-card program-card-special-needs" data-reveal>
                 <div class="program-card-media">
                   <img src="./src/assets/program-special-needs.webp" alt="" />
                 </div>
@@ -140,7 +141,7 @@
                   <p>Поддержка пожилых людей, людей с инвалидностью и ограниченными возможностями</p>
                 </div>
               </article>
-              <article class="program-card">
+              <article class="program-card" data-reveal>
                 <div class="program-card-media">
                   <img src="./src/assets/program-spiritual-support.webp" alt="" />
                 </div>
@@ -149,7 +150,7 @@
                   <p>Помощь в поиске веры, душевного спокойствия и опоры в трудные времена</p>
                 </div>
               </article>
-              <article class="program-card">
+              <article class="program-card" data-reveal>
                 <div class="program-card-media">
                   <img src="./src/assets/program-legal-clinic.webp" alt="" />
                 </div>
@@ -164,7 +165,7 @@
       </section>
       <section class="stories" aria-labelledby="stories-title">
         <div class="stories-scene scene">
-          <div class="stories-gallery" aria-hidden="true">
+          <div class="stories-gallery" data-reveal aria-hidden="true">
             <div>
               <img loading="lazy" src="./src/assets/stories-rectangle39987.webp" alt="" />
               <img loading="lazy" src="./src/assets/stories-rectangle39988.webp" alt="" />
@@ -185,10 +186,10 @@
             </div>
           </div>
           <div class="stories-title">
-            <p class="eyebrow"><span class="stories-desktop-label">Направления нашей деятельности</span><span class="stories-mobile-label">Кому мы помогаем</span></p>
-            <h2 id="stories-title">Когда казалось,<br class="stories-mobile-break" /> что помощи ждать неоткуда</h2>
+            <p class="eyebrow" data-reveal><span class="stories-desktop-label">Направления нашей деятельности</span><span class="stories-mobile-label">Кому мы помогаем</span></p>
+            <h2 data-reveal id="stories-title">Когда казалось,<br class="stories-mobile-break" /> что помощи ждать неоткуда</h2>
           </div>
-          <div class="story-cards">
+          <div class="story-cards" data-reveal>
             <article class="story-card">
               <div class="story-card-face">
                 <img class="story-poster" loading="lazy" src="./src/assets/stories-poster.webp" alt="" />
@@ -240,35 +241,35 @@
       <section class="founder scene" id="foundation" aria-labelledby="founder-title">
         <img class="scene-image" loading="lazy" src="./src/assets/founder-founder.webp" alt="" />
         <div class="founder-copy">
-          <p class="founder-intro">Более 15 лет работает в&nbsp;бизнесе и&nbsp;инвестициях. Идею фонда построил вокруг принципа: помощь должна быть не&nbsp;разовой, а&nbsp;системной и&nbsp;долгосрочной.<span class="founder-detail"> Так появилась идея фонда «Дом» — системы помощи, рассчитанной на долгие годы</span></p>
+          <p class="founder-intro" data-reveal>Более 15 лет работает в&nbsp;бизнесе и&nbsp;инвестициях. Идею фонда построил вокруг принципа: помощь должна быть не&nbsp;разовой, а&nbsp;системной и&nbsp;долгосрочной.<span class="founder-detail"> Так появилась идея фонда «Дом» — системы помощи, рассчитанной на долгие годы</span></p>
           <div class="section-title">
-            <p class="eyebrow">Основатель фонда «ДОМ»</p>
-            <h2 id="founder-title">Илья Марков</h2>
+            <p class="eyebrow" data-reveal>Основатель фонда «ДОМ»</p>
+            <h2 data-reveal id="founder-title">Илья Марков</h2>
           </div>
         </div>
-        <img class="founder-portrait" loading="lazy" src="./src/assets/founder-img-man.webp" alt="" />
-        <blockquote>«Мы&nbsp;создали систему, в&nbsp;которой добро не&nbsp;заканчивается после одного пожертвования. Нам важно, чтобы помощь продолжалась&nbsp;— сегодня, завтра и&nbsp;через много лет»</blockquote>
+        <img class="founder-portrait" data-reveal loading="lazy" src="./src/assets/founder-img-man.webp" alt="" />
+        <blockquote data-reveal>«Мы&nbsp;создали систему, в&nbsp;которой добро не&nbsp;заканчивается после одного пожертвования. Нам важно, чтобы помощь продолжалась&nbsp;— сегодня, завтра и&nbsp;через много лет»</blockquote>
       </section>
       <section class="about light-section" aria-labelledby="about-title" data-about>
         <div class="about-scene">
           <div class="section-title">
-            <p class="eyebrow">Как это работает</p>
-            <h2 id="about-title">Помощь, которая<br />не заканчивается</h2>
+            <p class="eyebrow" data-reveal>Как это работает</p>
+            <h2 data-reveal id="about-title">Помощь, которая<br />не заканчивается</h2>
           </div>
           <div class="about-layout">
             <div class="about-steps" role="group" aria-label="Как работает целевой капитал">
-              <button type="button" aria-pressed="true" aria-controls="about-details">Вы делаете вклад</button>
-              <button type="button" aria-pressed="false" aria-controls="about-details">Капитал работает</button>
-              <button type="button" aria-pressed="false" aria-controls="about-details">Доход идёт на помощь</button>
+              <button data-reveal type="button" aria-pressed="true" aria-controls="about-details">Вы делаете вклад</button>
+              <button data-reveal type="button" aria-pressed="false" aria-controls="about-details">Капитал работает</button>
+              <button data-reveal type="button" aria-pressed="false" aria-controls="about-details">Доход идёт на помощь</button>
             </div>
-            <div class="about-art" aria-hidden="true">
+            <div class="about-art" data-reveal aria-hidden="true">
               <div class="about-ring"></div>
               <div class="about-ring about-ring-progress"></div>
               <img class="about-illustration" data-step-art src="./src/assets/about-image1271224811.webp" alt="" />
               <img class="about-illustration" data-step-art src="./src/assets/about-sprout.webp" alt="" aria-hidden="true" />
               <img class="about-illustration" data-step-art src="./src/assets/about-support.webp" alt="" aria-hidden="true" />
             </div>
-            <div class="about-details" id="about-details" aria-live="polite" aria-atomic="true">
+            <div class="about-details" data-reveal id="about-details" aria-live="polite" aria-atomic="true">
               <div class="about-panel" data-step-copy>
                 <p class="about-step-title">Вы делаете вклад</p>
                 <p class="body-copy">Любая сумма пополняет целевой капитал фонда, который строго контролируется и&nbsp;защищён законом (№ 275-ФЗ).</p>
@@ -288,14 +289,14 @@
       <section class="numbers light-section" aria-labelledby="numbers-title" data-numbers>
         <div class="numbers-scene">
           <div class="section-title">
-            <p class="eyebrow">Что мы уже сделали</p>
-            <h2 id="numbers-title">Дом сегодня</h2>
+            <p class="eyebrow" data-reveal>Что мы уже сделали</p>
+            <h2 data-reveal id="numbers-title">Дом сегодня</h2>
           </div>
-          <div class="numbers-house"><img loading="lazy" src="./src/assets/numbers-img-house.webp" alt="" /></div>
+          <div class="numbers-house"><img data-reveal loading="lazy" src="./src/assets/numbers-img-house.webp" alt="" /></div>
           <div class="number-cards-viewport" role="region" aria-label="Показатели фонда">
-            <ol class="number-cards">
+            <ol class="number-cards" data-reveal-group>
               <li style="--angle:-4deg; --slot:348.721">
-                <div class="number-card">
+                <div class="number-card" data-reveal>
                   <span>01</span>
                   <div>
                     <p class="number-prefix">Более</p>
@@ -305,7 +306,7 @@
                 </div>
               </li>
               <li style="--angle:2deg; --slot:336.065">
-                <div class="number-card">
+                <div class="number-card" data-reveal>
                   <span>02</span>
                   <div>
                     <p class="number-value">3 500+</p>
@@ -314,7 +315,7 @@
                 </div>
               </li>
               <li style="--angle:-2deg; --slot:336.065">
-                <div class="number-card">
+                <div class="number-card" data-reveal>
                   <span>03</span>
                   <div>
                     <p class="number-value">1200+</p>
@@ -323,7 +324,7 @@
                 </div>
               </li>
               <li style="--angle:0deg; --slot:323">
-                <div class="number-card">
+                <div class="number-card" data-reveal>
                   <span>04</span>
                   <div>
                     <p class="number-value">240+</p>
@@ -336,43 +337,43 @@
         </div>
       </section>
       <section class="capital light-section" id="endowment" aria-labelledby="capital-title">
-        <picture class="capital-art">
+        <picture class="capital-art" data-reveal>
           <source media="(max-width: 1199px)" srcset="./src/assets/capital-tablet.webp" />
           <img loading="lazy" src="./src/assets/capital-video.webp" alt="" />
         </picture>
         <div class="section-title">
-          <h2 id="capital-title">Капитал,<br />который работает вечно</h2>
-          <p class="body-copy">Каждый день возникают разные ситуации, в которых людям нужна поддержка. Ваши пожертвования позволяют фонду помогать там, где это необходимо</p>
+          <h2 data-reveal id="capital-title">Капитал,<br />который работает вечно</h2>
+          <p class="body-copy" data-reveal>Каждый день возникают разные ситуации, в которых людям нужна поддержка. Ваши пожертвования позволяют фонду помогать там, где это необходимо</p>
         </div>
         <div class="capital-total">
           <p class="capital-value" data-capital-value><span class="capital-value-source">40 000 000 ₽</span></p>
-          <p class="capital-label">в эндуаменте капитала</p>
-          <p class="capital-note">Долгосрочная финансовая опора, которая помогает сохранять устойчивость фонда</p>
+          <p class="capital-label" data-reveal>в эндуаменте капитала</p>
+          <p class="capital-note" data-reveal>Долгосрочная финансовая опора, которая помогает сохранять устойчивость фонда</p>
         </div>
-        <button class="pill pill-accent" type="button" data-dialog="donate">Помочь сейчас</button>
+        <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь сейчас</button>
       </section>
       <section class="transparency" id="transparency" aria-labelledby="transparency-title">
         <img class="scene-image" loading="lazy" src="./src/assets/transparency-frame2136143303.webp" alt="" />
         <div class="section-title">
-          <h2 id="transparency-title">Добро должно быть<br />прозрачным</h2>
-          <p class="body-copy">Публикуем отчёты и заключения. Независимый аудит. Полная открытость — для каждого мецената</p>
+          <h2 data-reveal id="transparency-title">Добро должно быть<br />прозрачным</h2>
+          <p class="body-copy" data-reveal>Публикуем отчёты и заключения. Независимый аудит. Полная открытость — для каждого мецената</p>
         </div>
         <ol class="transparency-cards">
-          <li><span>01</span><div><h3>Средствами управляет<br />лицензированная компания</h3><p class="body-copy">— чтобы капитал находился под профессиональным управлением</p></div></li>
-          <li><span>02</span><div><h3>Целевой<br />капитал защищен законом</h3><p class="body-copy">— и может использоваться только в рамках установленных правил</p></div></li>
-          <li><span>03</span><div><h3>Проводится независисый<br />аудит</h3><p class="body-copy">— чтобы подтвердить достоверность финансовой отчётности</p></div></li>
+          <li data-reveal><span>01</span><div><h3>Средствами управляет<br />лицензированная компания</h3><p class="body-copy">— чтобы капитал находился под профессиональным управлением</p></div></li>
+          <li data-reveal><span>02</span><div><h3>Целевой<br />капитал защищен законом</h3><p class="body-copy">— и может использоваться только в рамках установленных правил</p></div></li>
+          <li data-reveal><span>03</span><div><h3>Проводится независисый<br />аудит</h3><p class="body-copy">— чтобы подтвердить достоверность финансовой отчётности</p></div></li>
         </ol>
         <div class="documents">
-          <h3>Каждый рубль — на виду</h3>
-          <div class="document-list" data-document-list>
-            <div class="document-row"><div><h4>Устав фонда</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Оферта на&#10;пожертвование"><div><h4>Оферта на пожертвование</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Лист записи&#10;ЕГРЮЛ"><div><h4>Лист записи ЕГРЮЛ</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Выписка&#10;из ЕГРН"><div><h4>Выписка из ЕГРН</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Политика&#10;конфиденциальности"><div><h4>Политика обработки персональных данных</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Реквизиты&#10;компании"><div><h4>Реквизиты компании</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Отзыв согласия&#10;на обработку&#10;данных"><div><h4>Форма отзыва согласия на обработку персональных данных</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
-            <div class="document-row" data-preview-title="Согласие&#10;на обработку&#10;данных"><div><h4>Согласие на обработку персональных данных</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+          <h3 data-reveal>Каждый рубль — на виду</h3>
+          <div class="document-list" data-reveal-group data-document-list>
+            <div class="document-row" data-reveal><div><h4>Устав фонда</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Оферта на&#10;пожертвование"><div><h4>Оферта на пожертвование</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Лист записи&#10;ЕГРЮЛ"><div><h4>Лист записи ЕГРЮЛ</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Выписка&#10;из ЕГРН"><div><h4>Выписка из ЕГРН</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Политика&#10;конфиденциальности"><div><h4>Политика обработки персональных данных</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Реквизиты&#10;компании"><div><h4>Реквизиты компании</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Отзыв согласия&#10;на обработку&#10;данных"><div><h4>Форма отзыва согласия на обработку персональных данных</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
+            <div class="document-row" data-reveal data-preview-title="Согласие&#10;на обработку&#10;данных"><div><h4>Согласие на обработку персональных данных</h4><p>от 17.10.2026</p></div><span class="document-file">PDF · 2,7 MB</span></div>
             <div class="document-preview" aria-hidden="true" hidden>
               <img src="./src/assets/transparency-image1271224814.webp" alt="" width="100" height="100" />
               <div class="document-preview-copy">
@@ -385,7 +386,7 @@
       </section>
       <section class="bread" id="projects" data-bread-scene aria-label="Проекты фонда">
         <div class="bread-scene">
-          <article class="bread-card" aria-labelledby="bread-title">
+          <article class="bread-card" data-reveal aria-labelledby="bread-title">
             <div class="bread-picture" aria-hidden="true"></div>
             <div class="bread-content">
               <div class="bread-copy section-title">
@@ -398,7 +399,7 @@
               <span class="watch-label">Смотреть <span><img src="./src/assets/bread-arrow-back2.svg" alt="" width="24" height="24" /></span></span>
             </button>
           </article>
-          <article class="bread-card" aria-labelledby="spiritual-support-title">
+          <article class="bread-card" data-reveal aria-labelledby="spiritual-support-title">
             <div class="bread-picture" aria-hidden="true"></div>
             <div class="bread-content">
               <div class="bread-copy section-title">
@@ -417,9 +418,9 @@
         <div class="donation-scene">
           <div class="donation-intro light-section">
             <div class="section-title">
-              <h2 id="donation-intro-title">Чтобы изменить чью-то жизнь,<br /> не нужно многого. Достаточно<br /> не пройти мимо</h2>
+              <h2 data-reveal id="donation-intro-title">Чтобы изменить чью-то жизнь,<br /> не нужно многого. Достаточно<br /> не пройти мимо</h2>
             </div>
-            <div class="donation-poster">
+            <div class="donation-poster" data-reveal>
               <img loading="lazy" src="./src/assets/donation-video.webp" alt="" />
               <button type="button" data-video="donation" aria-label="Воспроизвести видео о фонде" aria-haspopup="dialog" aria-controls="story-dialog">
                 <img src="./src/assets/donation-play-arrow.svg" alt="" width="24" height="24" />
@@ -431,7 +432,7 @@
             <video class="scene-image form-background-video" src="./fos-video.mp4" poster="./src/assets/donate-dialog-pop-up.webp" preload="none" muted loop playsinline tabindex="-1"></video>
           </div>
           <div class="donation-panel">
-            <form class="donation-form" aria-labelledby="donation-form-title" data-static-form>
+            <form class="donation-form" data-reveal aria-labelledby="donation-form-title" data-static-form>
               <div class="donation-form-copy">
                 <p class="eyebrow">Пожертвовать</p>
                 <h3 id="donation-form-title">Всё добро, которое вы делаете, обязательно к вам вернётся</h3>
@@ -478,42 +479,42 @@
       <section class="social scene" aria-labelledby="social-title">
         <img class="scene-image" loading="lazy" src="./src/assets/social-media.webp" alt="" />
         <div class="section-title">
-          <h2 id="social-title">Добрые истории заслуживают<br /> того, чтобы о них узнали</h2>
-          <p class="body-copy">Подписывайтесь на&nbsp;наши социальные сети, следите за&nbsp;жизнью фонда и&nbsp;рассказывайте о&nbsp;нас тем, кто рядом.</p>
+          <h2 data-reveal id="social-title">Добрые истории заслуживают<br /> того, чтобы о них узнали</h2>
+          <p class="body-copy" data-reveal>Подписывайтесь на&nbsp;наши социальные сети, следите за&nbsp;жизнью фонда и&nbsp;рассказывайте о&nbsp;нас тем, кто рядом.</p>
         </div>
         <ul class="social-list">
-          <li><div><strong>Vkontakte</strong><span>@domfond</span></div><img src="./src/assets/social-icn-vk.svg" alt="" width="56" height="56" /></li>
-          <li><div><strong>Instagram</strong><span>@domfond</span></div><img src="./src/assets/social-icn-inst.svg" alt="" width="56" height="56" /></li>
-          <li><div><strong>Telegram</strong><span>@domfond</span></div><img src="./src/assets/social-icn-telegram.svg" alt="" width="56" height="56" /></li>
+          <li data-reveal><div><strong>Vkontakte</strong><span>@domfond</span></div><img src="./src/assets/social-icn-vk.svg" alt="" width="56" height="56" /></li>
+          <li data-reveal><div><strong>Instagram</strong><span>@domfond</span></div><img src="./src/assets/social-icn-inst.svg" alt="" width="56" height="56" /></li>
+          <li data-reveal><div><strong>Telegram</strong><span>@domfond</span></div><img src="./src/assets/social-icn-telegram.svg" alt="" width="56" height="56" /></li>
         </ul>
       </section>
       <section class="faq light-section" id="faq" aria-labelledby="faq-title">
         <div class="section-title">
-          <p class="eyebrow">Частые вопросы</p>
-          <h2 id="faq-title">Возможно, у вас<br />остались вопросы?</h2>
+          <p class="eyebrow" data-reveal>Частые вопросы</p>
+          <h2 data-reveal id="faq-title">Возможно, у вас<br />остались вопросы?</h2>
         </div>
         <div class="faq-list">
-          <details class="faq-item" name="dom-faq" open>
+          <details class="faq-item" data-reveal name="dom-faq" open>
             <summary>Что такое эндаумент и чем он отличается от обычного фонда?<span aria-hidden="true"></span></summary>
             <p class="body-copy">Ответ готовится.</p>
           </details>
-          <details class="faq-item" name="dom-faq">
+          <details class="faq-item" data-reveal name="dom-faq">
             <summary>Какая минимальная сумма пожертвования?<span aria-hidden="true"></span></summary>
             <p class="body-copy">Минимальной суммы пожертвования нет. Вы можете поддержать фонд любой удобной для вас суммой. Даже небольшой вклад помогает формировать целевой капитал фонда. Каждое пожертвование важно для нашего общего дела.</p>
           </details>
-          <details class="faq-item" name="dom-faq">
+          <details class="faq-item" data-reveal name="dom-faq">
             <summary>Как подтвердить пожертвование?<span aria-hidden="true"></span></summary>
             <p class="body-copy">Ответ готовится.</p>
           </details>
-          <details class="faq-item" name="dom-faq">
+          <details class="faq-item" data-reveal name="dom-faq">
             <summary>Куда именно идут деньги?<span aria-hidden="true"></span></summary>
             <p class="body-copy">Ответ готовится.</p>
           </details>
-          <details class="faq-item" name="dom-faq">
+          <details class="faq-item" data-reveal name="dom-faq">
             <summary>Можно ли пожертвовать анонимно?<span aria-hidden="true"></span></summary>
             <p class="body-copy">Ответ готовится.</p>
           </details>
-          <details class="faq-item" name="dom-faq">
+          <details class="faq-item" data-reveal name="dom-faq">
             <summary>Кто управляет фондом?<span aria-hidden="true"></span></summary>
             <p class="body-copy">Ответ готовится.</p>
           </details>
@@ -523,7 +524,7 @@
     <footer class="landing landing-footer scene" aria-label="Контакты и реквизиты фонда">
       <img class="scene-image footer-backdrop" loading="lazy" src="./src/assets/footer-component1.webp" alt="" />
       <div class="footer-grid">
-        <div class="footer-brand">
+        <div class="footer-brand" data-reveal>
           <a class="footer-logo" href="#top" aria-label="Фонд ДОМ — начало страницы">
             <span class="footer-window" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
             <img class="footer-logo-right" src="./src/assets/footer-vector.svg" alt="" />
@@ -532,35 +533,35 @@
           </a>
           <p>Общественно полезный Благотвориетльгный фонд "Добровольно общество меценатов"</p>
         </div>
-        <nav class="footer-nav" aria-label="О фонде">
+        <nav class="footer-nav" data-reveal aria-label="О фонде">
           <span>Фонд</span>
           <a href="#foundation">О нас</a>
           <a href="#endowment">Эндаумент</a>
           <a href="#programs">Программы</a>
         </nav>
-        <div class="footer-nav">
+        <div class="footer-nav" data-reveal>
           <span>Помочь</span>
           <button type="button" data-dialog="donate">Пожертвовать</button>
           <button type="button" data-dialog="donate">Хочу помочь</button>
         </div>
-        <address class="footer-nav">
+        <address class="footer-nav" data-reveal>
           <span>Связь</span>
           <a href="mailto:info@dom-fund.ru">info@dom-fund.ru</a>
           <a href="https://t.me/dom_fund">Telegram @dom_fund</a>
           <p>344064, Ростовская область, г. Ростов-на-Дону, ул. Немировича-Данченко, д. 76/1 кв.9</p>
         </address>
         <div class="footer-actions">
-          <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
-          <div class="footer-social">
+          <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
+          <div class="footer-social" data-reveal>
             <img src="./src/assets/footer-icn-vk.svg" alt="ВКонтакте" width="44" height="44" />
             <img src="./src/assets/footer-icn-inst.svg" alt="Instagram" width="44" height="44" />
             <a href="https://t.me/dom_fund"><img src="./src/assets/footer-icn-telegram.svg" alt="Telegram" width="44" height="44" /></a>
           </div>
         </div>
-        <div class="footer-bank"><p>Банк ВТБ (ПАО)<br />Расчетный счет 40701810500810018543</p></div>
-        <div class="footer-correspondent"><p>БИК 044525411<br />Корреспондентский счет 30101810145250000411</p></div>
-        <div class="footer-company"><p>ИНН/КПП 6165245807/616501001<br />ОГРН 1266100012463</p></div>
-        <div class="footer-legal">
+        <div class="footer-bank" data-reveal><p>Банк ВТБ (ПАО)<br />Расчетный счет 40701810500810018543</p></div>
+        <div class="footer-correspondent" data-reveal><p>БИК 044525411<br />Корреспондентский счет 30101810145250000411</p></div>
+        <div class="footer-company" data-reveal><p>ИНН/КПП 6165245807/616501001<br />ОГРН 1266100012463</p></div>
+        <div class="footer-legal" data-reveal>
           <span>Политика обработки персональных данных</span>
           <span>Договор оферты</span>
           <span>Пользовательское соглашение</span>
@@ -573,21 +574,21 @@
       <button class="story-close" type="button" aria-label="Закрыть видео" autofocus>
         <img src="./src/assets/donate-dialog-flowbite-arrow-left-outline.svg" alt="" width="44" height="44" />
       </button>
-      <video controls playsinline preload="none"></video>
+      <video data-reveal controls playsinline preload="none"></video>
       <p class="story-video-error" hidden>Не удалось загрузить видео.</p>
     </dialog>
     <dialog class="landing landing-dialog" id="action-dialog" aria-labelledby="dialog-title" data-lenis-prevent>
       <video class="scene-image form-background-video" src="./fos-video.mp4" poster="./src/assets/donate-dialog-pop-up.webp" preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"></video>
       <img class="scene-image" src="./src/assets/donate-dialog-pop-up1.webp" alt="" />
       <div class="dialog-veil" aria-hidden="true"></div>
-      <a class="dialog-brand" href="#top" aria-label="Фонд ДОМ — начало страницы">
+      <a class="dialog-brand" data-reveal href="#top" aria-label="Фонд ДОМ — начало страницы">
         <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
       </a>
-      <div class="dialog-caption" data-donate-caption>
+      <div class="dialog-caption" data-reveal data-donate-caption>
         <strong>Один вклад — помощь<br />на долгие годы</strong>
         <div><p>- Вы помогаете сегодня</p><p>- Ваш вклад работает годами</p></div>
       </div>
-      <button class="dialog-poster" type="button" data-video="donation" aria-label="Воспроизвести видео о фонде" aria-haspopup="dialog" aria-controls="story-dialog">
+      <button class="dialog-poster" data-reveal type="button" data-video="donation" aria-label="Воспроизвести видео о фонде" aria-haspopup="dialog" aria-controls="story-dialog">
         <img class="scene-image" src="./src/assets/donate-dialog-frame2136143244.webp" alt="" />
         <span>
           <img src="./src/assets/donate-dialog-play-arrow.svg" alt="" width="24" height="24" />
@@ -597,7 +598,7 @@
         <button class="dialog-back" type="button" data-dialog-close aria-label="Закрыть окно">
           <img src="./src/assets/donate-dialog-flowbite-arrow-left-outline.svg" alt="" width="44" height="44" />
         </button>
-        <div data-dialog-panel></div>
+        <div data-reveal data-dialog-panel></div>
       </div>
     </dialog>
     <template id="donate">

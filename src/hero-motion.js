@@ -28,7 +28,7 @@ const curtainOpening = [
 const titleFadeStart = 92;
 const finalWindowFrame = 144;
 
-export function initHeroMotion(hero) {
+export function initHeroMotion(hero, observeReveals) {
   if (!hero) return;
 
   const scene = hero.querySelector('.hero-scene');
@@ -46,7 +46,8 @@ export function initHeroMotion(hero) {
     const mobile = window.matchMedia('(max-width: 599px)');
     let film = mobile.matches ? mobileFilm : desktopFilm;
     // Reveal the heading through the same window mask as the room, before the section takes over.
-    const roomTitle = hero.nextElementSibling?.querySelector('.programs-title')?.cloneNode(true);
+    const programsTitle = hero.nextElementSibling?.querySelector('.programs-title');
+    const roomTitle = programsTitle?.cloneNode(true);
     if (roomTitle) {
       roomTitle.querySelector('h2').removeAttribute('id');
       room.append(roomTitle);
@@ -56,8 +57,18 @@ export function initHeroMotion(hero) {
     let displayedFrame = 0;
     let renderedFrame = -1;
     let renderedEntry = -1;
+    let titleRevealed = false;
     let width;
     let height;
+
+    // The masked preview hands off to an identical heading in the next scene.
+    // Animate whichever copy the visitor reaches first, including direct links.
+    function revealProgramsTitle(title) {
+      if (titleRevealed || !title) return;
+      titleRevealed = true;
+      for (const line of title.children) line.setAttribute('data-reveal', '');
+      observeReveals(title);
+    }
 
     function renderWindow() {
       const entry = clampProgress((scrollProgress - videoEnd) / (1 - videoEnd));
@@ -109,6 +120,7 @@ export function initHeroMotion(hero) {
       aperture.style.setProperty('--window-feather', `${Math.min(width, height) * 0.17}px`);
       const opening = ease(clampProgress((entry - 0.15) / 0.81)) * Math.hypot(width, height) * 0.8;
       aperture.style.setProperty('--window-opening', `${opening}px`);
+      if (opening > 0) revealProgramsTitle(entry >= 1 ? programsTitle : roomTitle);
     }
 
     function seekVideo() {
@@ -188,6 +200,7 @@ export function initHeroMotion(hero) {
       events.abort();
       size.disconnect();
       resetMedia();
+      revealProgramsTitle(programsTitle);
       ScrollTrigger.refresh();
     }, { signal });
 

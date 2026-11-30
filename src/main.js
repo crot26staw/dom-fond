@@ -1,13 +1,21 @@
-import './styles.css';
 import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initHeroMotion } from './hero-motion.js';
 import { initProgramsGallery } from './programs-gallery.js';
+import { createStaggeredReveal } from './staggered-reveal.js';
 import storyVideoUrl from './assets/stories-video.mp4?url';
 
 const landing = document.querySelector('[data-landing]');
+const observeReveals = createStaggeredReveal();
+
+// Covered scenes have viewport geometry before the visitor can actually see them.
+function holdReveals(scope, hold) {
+  if (scope.hasAttribute('data-reveal-hold') === hold) return;
+  scope.toggleAttribute('data-reveal-hold', hold);
+  if (!hold) observeReveals(scope);
+}
 
 function initHeroIntro(intro, syncHeader) {
   if (!intro) return;
@@ -22,6 +30,10 @@ function initHeroIntro(intro, syncHeader) {
     if (intro.hidden) return;
 
     intro.dataset.introActive = '';
+    const scene = intro.previousElementSibling;
+    const header = landing.querySelector('.landing-header');
+    holdReveals(scene, true);
+    holdReveals(header, true);
     syncHeader();
     const logo = intro.querySelector('.intro-logo');
     const house = intro.querySelector('.intro-house');
@@ -41,7 +53,13 @@ function initHeroIntro(intro, syncHeader) {
       .fromTo(wordmark, { opacity: 0, yPercent: 10 },
         { opacity: 1, yPercent: 0, duration: 0.66, ease: 'power2.inOut' }, 2.5);
 
+    function revealHero() {
+      holdReveals(scene, false);
+      holdReveals(header, false);
+    }
+
     function finishIntro() {
+      revealHero();
       intro.hidden = true;
       delete intro.dataset.introActive;
       syncHeader();
@@ -49,7 +67,7 @@ function initHeroIntro(intro, syncHeader) {
 
     gsap.timeline({ onComplete: finishIntro })
       .add(logoAnimation.timeScale(2))
-      .to(intro, { '--reveal-progress': 1, duration: 1, ease: 'sine.inOut' });
+      .to(intro, { '--reveal-progress': 1, duration: 1, ease: 'sine.inOut', onStart: revealHero });
 
     return finishIntro;
   });
@@ -157,6 +175,7 @@ function initStoriesGallery(staticGallery) {
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const gallery = document.createElement('div');
     gallery.className = 'stories-gallery-motion';
+    gallery.setAttribute('data-reveal', '');
     gallery.setAttribute('aria-hidden', 'true');
 
     const rows = rowSettings.map((settings) => {
@@ -211,6 +230,7 @@ function initStoriesGallery(staticGallery) {
     }
 
     staticGallery.before(gallery);
+    observeReveals(gallery);
     resize();
     staticGallery.hidden = true;
 
@@ -313,6 +333,7 @@ function initLandingHeader(landing) {
   const programs = hero.nextElementSibling;
   function syncHeader() {
     const overHero = programs.getBoundingClientRect().top >= 1;
+    if (!overHero) holdReveals(header, false);
     header.toggleAttribute('data-filled-nav', !overHero);
     header.inert = overHero && intro?.hasAttribute('data-intro-active');
   }
@@ -363,8 +384,8 @@ function initLandingHeader(landing) {
 
 initLandingHeader(landing);
 initBackgroundMusic(landing);
-initHeroMotion(landing?.querySelector('.hero'));
-initProgramsGallery(landing?.querySelector('[data-programs-gallery]'));
+initHeroMotion(landing?.querySelector('.hero'), observeReveals);
+initProgramsGallery(landing?.querySelector('[data-programs-gallery]'), observeReveals);
 initStoryCards(landing?.querySelector('.stories'));
 initStoriesGallery(landing?.querySelector('.stories-gallery'));
 
@@ -795,6 +816,7 @@ function initBreadScene(section) {
       activeIndex = nextIndex;
       cards.forEach((card, index) => {
         card.toggleAttribute('data-active', index === activeIndex);
+        holdReveals(card, index !== activeIndex);
         if (index === activeIndex) content[index].removeAttribute('aria-hidden');
         else content[index].setAttribute('aria-hidden', 'true');
       });
@@ -840,6 +862,7 @@ function initBreadScene(section) {
       delete section.dataset.breadScroll;
       delete section.dataset.breadAdvanced;
       cards.forEach((card, index) => {
+        holdReveals(card, false);
         card.removeAttribute('data-active');
         content[index].removeAttribute('aria-hidden');
       });
@@ -908,6 +931,7 @@ function initDonationScene(section) {
       .set(panel, { autoAlpha: 1 }, 1);
 
     function syncInteractivity({ progress }) {
+      holdReveals(panel, progress < 0.72);
       intro.toggleAttribute('inert', progress >= 0.33);
       panel.toggleAttribute('inert', progress < 0.9);
     }
@@ -935,6 +959,7 @@ function initDonationScene(section) {
     return () => {
       skip.removeEventListener('click', skipToForm);
       delete section.dataset.donationScroll;
+      holdReveals(panel, false);
       intro.inert = false;
       panel.inert = false;
     };
@@ -1020,6 +1045,10 @@ initBreadScene(landing?.querySelector('[data-bread-scene]'));
 initDonationScene(landing?.querySelector('[data-donation-scene]'));
 initFormBackgroundVideos();
 initFaq(landing?.querySelector('.faq-list'));
+observeReveals(landing);
+observeReveals(document.querySelector('.landing-footer'));
+observeReveals(dialog);
+observeReveals(videoDialog);
 
 let dialogTrigger;
 document.addEventListener('click', (event) => {
