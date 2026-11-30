@@ -1,7 +1,7 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import heroVideoUrl from './assets/hero-scroll.mp4?url';
-import compactVideoUrl from './assets/hero-scroll-compact.mp4?url';
+import heroVideoUrl from '../hero-video.mp4?url';
+import mobileVideoUrl from '../hero-video-mob.mp4?url';
 
 const videoFps = 24;
 const videoScroll = 180;
@@ -10,23 +10,23 @@ const videoEnd = videoScroll / (videoScroll + windowScroll);
 const clampProgress = gsap.utils.clamp(0, 1);
 const ease = gsap.parseEase('power1.inOut');
 
-// Inner window corners (clockwise from top left) in hero-video02, at half resolution.
-const referenceWidth = 966;
-const referenceHeight = 536;
-const windowOutlines = [
-  [345, 366, 458, 368, 458, 487, 345, 487],
-  [342, 353, 466, 355, 466, 485, 342, 485],
-  [338, 337, 474, 341, 474, 484, 338, 484],
-  [334, 318, 486, 322, 485, 483, 334, 483],
-  [329, 294, 499, 299, 498, 483, 329, 483],
-  [324, 265, 519, 270, 519, 482, 324, 482],
-  [316, 227, 543, 235, 542, 483, 316, 483],
-  [304, 173, 575, 182, 575, 483, 304, 483],
-  [285,  94, 620, 106, 621, 486, 286, 486],
+// Lower window pane [left, top, right, bottom] on each film's final frame, at half resolution.
+const desktopFilm = {
+  src: heroVideoUrl, width: 960, height: 540,
+  pane: [275, 166, 658, 485],
+};
+const mobileFilm = {
+  src: mobileVideoUrl, width: 360, height: 640,
+  pane: [56, 226, 298, 475],
+};
+// Trace the opening between the curtains in coordinates relative to the pane.
+const curtainOpening = [
+  [0.375, 0], [0.645, 0], [0.675, 0.23], [0.72, 0.46], [0.79, 0.7],
+  [0.88, 0.87], [0.855, 1], [0.165, 1], [0.145, 0.89], [0.205, 0.72],
+  [0.275, 0.48], [0.335, 0.24],
 ];
-const firstWindowFrame = 112;
-const windowFrameStep = 4;
-const finalWindowFrame = firstWindowFrame + (windowOutlines.length - 1) * windowFrameStep;
+const titleFadeStart = 92;
+const finalWindowFrame = 144;
 
 export function initHeroMotion(hero) {
   if (!hero) return;
@@ -43,6 +43,8 @@ export function initHeroMotion(hero) {
 
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const events = new AbortController();
+    const mobile = window.matchMedia('(max-width: 599px)');
+    let film = mobile.matches ? mobileFilm : desktopFilm;
     // Reveal the heading through the same window mask as the room, before the section takes over.
     const roomTitle = hero.nextElementSibling?.querySelector('.programs-title')?.cloneNode(true);
     if (roomTitle) {
@@ -61,62 +63,47 @@ export function initHeroMotion(hero) {
       const entry = clampProgress((scrollProgress - videoEnd) / (1 - videoEnd));
       const entering = entry > 0;
       const frame = entering ? finalWindowFrame : displayedFrame;
-      // Scrolling can update several times while the decoder is presenting the same frame.
-      if (frame === renderedFrame && entry === renderedEntry) return;
       if (frame !== renderedFrame) {
-        camera.style.setProperty('--hero-approach', ease(clampProgress(frame / firstWindowFrame)));
-        const titleFade = clampProgress((frame - (firstWindowFrame - 20)) / 27);
+        const titleFade = clampProgress((frame - titleFadeStart) / 27);
         title.style.opacity = 1 - ease(titleFade);
         actions.inert = titleFade === 1;
+        renderedFrame = frame;
       }
-      renderedFrame = frame;
+      if (entry === renderedEntry) return;
       renderedEntry = entry;
       hero.toggleAttribute('data-entered-room', entry >= 1);
 
       still.hidden = !entering;
-      room.hidden = !entering;
-      aperture.toggleAttribute('data-opening', entering);
       if (!entering) {
         camera.style.removeProperty('transform');
         camera.style.removeProperty('transform-origin');
       }
-      aperture.hidden = frame < firstWindowFrame;
-      if (aperture.hidden) return;
 
-      const sample = Math.min(windowOutlines.length - 1, (frame - firstWindowFrame) / windowFrameStep);
-      const before = Math.floor(sample);
-      const after = Math.ceil(sample);
-      const outline = windowOutlines[before].map((pixel, index) =>
-        gsap.utils.interpolate(pixel, windowOutlines[after][index], sample - before));
-
-      const cover = Math.max(width / referenceWidth, height / referenceHeight);
-      const left = (width - referenceWidth * cover) / 2;
-      const top = (height - referenceHeight * cover) / 2;
-      // Fit a rectangle entirely inside the slightly skewed opening.
-      const innerLeft = Math.max(outline[0], outline[6]);
-      const innerRight = Math.min(outline[2], outline[4]);
-      const innerTop = Math.max(outline[1], outline[3]);
-      const innerBottom = Math.min(outline[5], outline[7]);
-      const x = left + (innerLeft + innerRight) / 2 * cover;
-      const y = top + (innerTop + innerBottom) / 2 * cover;
+      const [left, top, right, bottom] = film.pane;
+      const cover = Math.max(width / film.width, height / film.height);
+      const paneLeft = (width - film.width * cover) / 2 + left * cover;
+      const paneTop = (height - film.height * cover) / 2 + top * cover;
+      const paneWidth = (right - left) * cover;
+      const paneHeight = (bottom - top) * cover;
+      // Zoom into a rectangle that stays entirely between the curtains.
+      const x = paneLeft + paneWidth * 0.5;
+      const y = paneTop + paneHeight * 0.75;
       const zoomProgress = ease(entry);
-      const fill = Math.max(width / ((innerRight - innerLeft) * cover), height / ((innerBottom - innerTop) * cover)) * 1.08;
+      const fill = Math.max(width / (paneWidth * 0.42), height / (paneHeight * 0.45)) * 1.08;
       const scale = fill ** zoomProgress;
       const shiftX = (width / 2 - x) * zoomProgress;
       const shiftY = (height / 2 - y) * zoomProgress;
 
-      const points = [];
-      for (let i = 0; i < outline.length; i += 2) {
-        const pointX = x + (left + outline[i] * cover - x) * scale + shiftX;
-        const pointY = y + (top + outline[i + 1] * cover - y) * scale + shiftY;
-        points.push(`${pointX}px ${pointY}px`);
-      }
+      const points = curtainOpening.map(([u, v]) => {
+        const pointX = x + (paneLeft + u * paneWidth - x) * scale + shiftX;
+        const pointY = y + (paneTop + v * paneHeight - y) * scale + shiftY;
+        return `${pointX}px ${pointY}px`;
+      });
       if (entering) {
         camera.style.transformOrigin = `${x}px ${y}px`;
         camera.style.transform = `translate(${shiftX}px, ${shiftY}px) scale(${scale})`;
       }
       aperture.style.clipPath = `polygon(${points.join(', ')})`;
-      aperture.style.setProperty('--window-shadow', ease(clampProgress((frame - firstWindowFrame) / 15)));
       aperture.style.setProperty('--window-x', `${x + shiftX}px`);
       aperture.style.setProperty('--window-y', `${y + shiftY}px`);
       aperture.style.setProperty('--window-feather', `${Math.min(width, height) * 0.17}px`);
@@ -153,14 +140,12 @@ export function initHeroMotion(hero) {
       camera.style.removeProperty('transform');
       camera.style.removeProperty('transform-origin');
       title.style.removeProperty('opacity');
-      camera.style.removeProperty('--hero-approach');
       actions.inert = false;
       room.style.removeProperty('height');
       roomTitle?.remove();
       still.hidden = true;
-      room.hidden = true;
-      aperture.removeAttribute('data-opening');
-      aperture.hidden = true;
+      aperture.style.removeProperty('--window-opening');
+      aperture.style.removeProperty('clip-path');
     }
 
     function updateScroll({ progress: nextProgress }) {
@@ -174,7 +159,7 @@ export function initHeroMotion(hero) {
       width = scene.clientWidth;
       height = scene.getBoundingClientRect().height;
       room.style.height = `${programsRoom?.getBoundingClientRect().height || height}px`;
-      renderedFrame = -1;
+      renderedEntry = -1;
     }
 
     hero.style.setProperty('--hero-scroll-distance', `${videoScroll + windowScroll}svh`);
@@ -206,10 +191,19 @@ export function initHeroMotion(hero) {
       ScrollTrigger.refresh();
     }, { signal });
 
+    function loadFilm() {
+      film = mobile.matches ? mobileFilm : desktopFilm;
+      video.hidden = true;
+      displayedFrame = 0;
+      renderedEntry = -1;
+      renderWindow();
+      video.src = film.src;
+    }
+
     const visibility = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      const compact = window.matchMedia('(max-width: 1199px), (pointer: coarse)').matches;
-      video.src = compact ? compactVideoUrl : heroVideoUrl;
+      loadFilm();
+      mobile.addEventListener('change', loadFilm, { signal });
       visibility.disconnect();
     });
     visibility.observe(scene);

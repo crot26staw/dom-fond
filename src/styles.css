@@ -168,28 +168,26 @@ body:has([data-landing]) {
 }
 
 .hero-camera,
-.hero-film,
-.hero-window,
-.hero-window-shadow {
+.hero-window {
   position: absolute;
   inset: 0;
   pointer-events: none;
 }
 
-.hero-window-shadow {
-  background: var(--hero-night);
-  opacity: var(--window-shadow, 0);
+.hero-window {
+  /* A closed mask leaves the window's filmed color and reflections visible. */
+  --window-opening: 0px;
+  --window-feather: 0px;
+  --window-x: 50%;
+  --window-y: 50%;
+  clip-path: inset(50%);
+  mask-image:
+    radial-gradient(circle at var(--window-x) var(--window-y), white calc(var(--window-opening) - var(--window-feather)), transparent var(--window-opening)),
+    radial-gradient(circle at calc(var(--window-x) + 6vw) calc(var(--window-y) - 3vh), white calc(var(--window-opening) * 0.82 - var(--window-feather)), transparent calc(var(--window-opening) * 0.82));
 }
 
 .landing .hero-window-still[hidden] {
   display: none;
-}
-
-.hero-window[data-opening] .hero-window-shadow {
-  mask-image:
-    radial-gradient(circle at var(--window-x) var(--window-y), transparent calc(var(--window-opening) - var(--window-feather)), #000 var(--window-opening)),
-    radial-gradient(circle at calc(var(--window-x) + 6vw) calc(var(--window-y) - 3vh), transparent calc(var(--window-opening) * 0.82 - var(--window-feather)), #000 calc(var(--window-opening) * 0.82));
-  mask-composite: intersect;
 }
 
 .hero-title {
@@ -484,16 +482,6 @@ body:has([data-landing]) {
     padding: 16px;
   }
 
-  .hero-camera {
-    background: #20548c url("./assets/hero-scroll-poster.webp") center top / auto 180% no-repeat;
-  }
-
-  .hero-film {
-    /* Start with the whole house below the title. Fill the scene before tracking the window. */
-    top: calc(38% * (1 - var(--hero-approach, 0)));
-    mask-image: linear-gradient(transparent, #000 calc(18% * (1 - var(--hero-approach, 0))));
-  }
-
   .hero-title {
     top: clamp(80px, 18.6svh, 151px);
     left: 50%;
@@ -533,16 +521,6 @@ body:has([data-landing]) {
     align-content: start;
     row-gap: 38px;
     padding: clamp(16px, 4dvh, 32px) 16px 32px;
-  }
-}
-
-@media (max-width: 599px) and (orientation: portrait) {
-  .hero-film {
-    /* Scale the landscape frame around the base of the house without resizing the video on each seek. */
-    inset: 0 auto 0 50%;
-    width: calc(100% / 0.62);
-    transform-origin: center bottom;
-    transform: translate3d(-50%, 0, 0) scale(calc(0.62 + 0.38 * var(--hero-approach, 0)));
   }
 }
 
@@ -2432,18 +2410,19 @@ body:has([data-landing]) {
 .donation {
   --donation-gap: 75px;
   --donation-origin: 62.625%;
-  --donation-photo: linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 20%)),
-    url("./assets/donate-dialog-pop-up.webp");
   width: min(100%, 100vw);
 }
 
 .donation-scene {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .donation-intro {
   position: relative;
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -2510,14 +2489,24 @@ body:has([data-landing]) {
 
 .donation-backdrop,
 .donation-panel {
-  background: var(--donation-photo) center / cover no-repeat, #2d271d;
+  grid-area: 2 / 1;
 }
 
 .donation-backdrop {
-  display: none;
+  position: relative;
+  background: #2d271d;
+}
+
+.form-background-video {
+  pointer-events: none;
+}
+
+.donation-backdrop .form-background-video {
+  filter: brightness(0.8);
 }
 
 .donation-panel {
+  position: relative;
   display: grid;
   min-height: min(800px, 100svh);
   place-items: center;
@@ -2533,7 +2522,6 @@ body:has([data-landing]) {
 .donation[data-donation-scroll] .donation-scene {
   position: sticky;
   top: 0;
-  display: grid;
   min-height: 100svh;
   overflow: clip;
   background: #d9d9d9;
@@ -2541,7 +2529,6 @@ body:has([data-landing]) {
 
 .donation[data-donation-scroll] .donation-intro {
   z-index: 1;
-  grid-area: 1 / 1;
   gap: min(var(--donation-gap), 9svh);
   padding-block: 16px;
   background: none;
@@ -2556,9 +2543,7 @@ body:has([data-landing]) {
 }
 
 .donation[data-donation-scroll] .donation-backdrop {
-  position: absolute;
-  inset: 0;
-  display: block;
+  grid-area: 1 / 1;
   clip-path: circle(calc(100% * var(--donation-reveal, 0)) at 50% var(--donation-origin));
 }
 
@@ -2566,7 +2551,6 @@ body:has([data-landing]) {
   z-index: 2;
   grid-area: 1 / 1;
   min-height: 0;
-  background: none;
 }
 
 .donation-form {

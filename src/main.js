@@ -847,6 +847,43 @@ function initBreadScene(section) {
   });
 }
 
+function initFormBackgroundVideos() {
+  const backgrounds = document.querySelectorAll('.form-background-video');
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const visible = new Set();
+    function syncPlayback() {
+      for (const video of backgrounds) {
+        const inActiveForm = dialog.open === dialog.contains(video);
+        if (visible.has(video) && inActiveForm && !videoDialog.open && !document.hidden) {
+          // Keep the poster if the browser blocks background playback.
+          if (video.paused) video.play().catch(() => {});
+        } else {
+          video.pause();
+        }
+      }
+    }
+
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      syncPlayback();
+    });
+    backgrounds.forEach(video => observer.observe(video));
+    dialog.addEventListener('toggle', syncPlayback);
+    videoDialog.addEventListener('toggle', syncPlayback);
+    document.addEventListener('visibilitychange', syncPlayback);
+    return () => {
+      observer.disconnect();
+      dialog.removeEventListener('toggle', syncPlayback);
+      videoDialog.removeEventListener('toggle', syncPlayback);
+      document.removeEventListener('visibilitychange', syncPlayback);
+      backgrounds.forEach(video => video.pause());
+    };
+  });
+}
+
 function initDonationScene(section) {
   if (!section) return;
 
@@ -981,6 +1018,7 @@ initCapitalTyping(landing?.querySelector('[data-capital-value]'));
 initDocumentPreview(landing?.querySelector('[data-document-list]'));
 initBreadScene(landing?.querySelector('[data-bread-scene]'));
 initDonationScene(landing?.querySelector('[data-donation-scene]'));
+initFormBackgroundVideos();
 initFaq(landing?.querySelector('.faq-list'));
 
 let dialogTrigger;
