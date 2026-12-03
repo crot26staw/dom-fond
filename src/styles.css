@@ -1744,9 +1744,9 @@ body:has([data-landing]) {
     touch-action: pan-y pinch-zoom;
   }
 
-  /* The handoff measures the rail. Move only its contents with the toolbar. */
-  .numbers[data-numbers-scroll] .number-cards li {
-    translate: 0 calc(0px - var(--toolbar-overlap));
+  /* Keep the rail above the expanded toolbar throughout the horizontal scroll. */
+  .numbers[data-numbers-scroll] .number-cards {
+    bottom: max(var(--numbers-card-floor), calc(var(--scene-viewport-height) - 100svh + var(--numbers-rail-inset)));
   }
 
   .number-cards-viewport:focus-visible {
