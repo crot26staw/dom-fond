@@ -2,7 +2,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initHeroMotion } from './hero-motion.js';
 import { initProgramsGallery } from './programs-gallery.js';
-import { landing, observeReveals, holdReveals, initSiteHeader, lenis } from './site.js';
+import { landing, observeReveals, holdReveals, initSiteHeader, lenis, pageScroller } from './site.js';
 
 function initHeroIntro(intro, syncHeader) {
   if (!intro) return;
@@ -126,10 +126,11 @@ function initStoryCards(section) {
 
     syncActiveCard({ progress: 0 });
     ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: section,
       start: () => `top ${getComputedStyle(scene).top}`,
       endTrigger: founder ?? section,
-      end: founder ? 'top bottom' : 'bottom bottom',
+      end: () => `${founder ? 'top' : 'bottom'} ${scene.offsetHeight + parseFloat(getComputedStyle(scene).top)}px`,
       animation: flip,
       scrub: true,
       onRefresh: syncActiveCard,
@@ -247,6 +248,7 @@ function initStoriesGallery(staticGallery) {
       '--stories-gallery-offset': 1,
       ease: 'none',
       scrollTrigger: {
+        scroller: pageScroller,
         trigger: section,
         start: 'top top',
         end: 'bottom top',
@@ -292,6 +294,7 @@ function prepareSceneHandoff(section, scene, content, nextSection) {
       '--scene-exit-offset': 0,
       ease: 'power1.inOut',
       scrollTrigger: {
+        scroller: pageScroller,
         trigger: section,
         start: () => previousTrigger.end,
         end: () => `+=${Math.max(120, measureExitGap())}`,
@@ -347,7 +350,7 @@ function initAboutSteps(section) {
       const distance = (trigger.end - trigger.start) / steps.length;
       const target = Math.ceil(trigger.start + index * distance) + 1;
       if (lenis) lenis.scrollTo(target, { immediate: true });
-      else window.scrollTo(0, target);
+      else trigger.scroll(target);
       trigger.update();
     });
   });
@@ -356,6 +359,7 @@ function initAboutSteps(section) {
     section.dataset.aboutScroll = '';
     section.style.setProperty('--about-scroll-distance', `${steps.length * 75}svh`);
     const stepsTrigger = ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: section,
       start: 'top top',
       end: () => `+=${section.offsetHeight - scene.offsetHeight}`,
@@ -405,6 +409,7 @@ function initNumbers(section) {
       measureTravel();
       const slide = gsap.fromTo(track, { x: 0 }, { x: () => -travel(), ease: 'none' });
       const railTrigger = ScrollTrigger.create({
+        scroller: pageScroller,
         trigger: section,
         start: 'top top',
         end: () => `+=${travel()}`,
@@ -445,6 +450,7 @@ function initNumbers(section) {
     });
 
     const riseTrigger = ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: section,
       start: 'top top',
       end: () => `+=${section.offsetHeight - scene.offsetHeight}`,
@@ -631,7 +637,7 @@ function initBreadVideoCursor(scene) {
     pointer = undefined;
     positionLabel(null);
   });
-  window.addEventListener('scroll', refreshPointer, { passive: true });
+  pageScroller.addEventListener('scroll', refreshPointer, { passive: true });
   window.addEventListener('resize', refreshPointer);
 }
 
@@ -711,6 +717,7 @@ function initBreadScene(section) {
 
     updateScene({ progress: 0 });
     const trigger = ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: section,
       start: () => `top ${getComputedStyle(scene).top}`,
       end: () => `+=${section.offsetHeight - scene.offsetHeight}`,
@@ -726,7 +733,7 @@ function initBreadScene(section) {
       const progress = index === 0 ? 0.08 : 0.92;
       const target = gsap.utils.interpolate(trigger.start, trigger.end, progress);
       if (lenis) lenis.scrollTo(target, { immediate: true });
-      else window.scrollTo(0, target);
+      else trigger.scroll(target);
       trigger.update();
     }
 
@@ -778,6 +785,7 @@ function initDonationScene(section) {
 
     syncInteractivity({ progress: 0 });
     const trigger = ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: section,
       start: 'top top',
       end: () => `+=${getComputedStyle(section, '::after').height}`,
@@ -790,7 +798,7 @@ function initDonationScene(section) {
     function skipToForm() {
       const target = gsap.utils.interpolate(trigger.start, trigger.end, 0.96);
       if (lenis) lenis.scrollTo(target, { immediate: true });
-      else window.scrollTo(0, target);
+      else trigger.scroll(target);
       trigger.update();
       panel.querySelector('input[name="frequency"]:checked').focus({ preventScroll: true });
     }

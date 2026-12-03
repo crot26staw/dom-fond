@@ -6,6 +6,27 @@ import { createStaggeredReveal } from './staggered-reveal.js';
 import storyVideoUrl from './assets/stories-video.mp4?url';
 
 export const landing = document.querySelector('[data-landing]');
+const page = landing?.closest('.page-scroll');
+const viewport = page?.parentElement;
+// CSS selects the scroller before the first swipe. Keep it when input devices change.
+if (viewport) viewport.style.display = getComputedStyle(viewport).display;
+export const pageScroller = viewport?.style.display === 'block' ? page : window;
+
+if (pageScroller !== window) {
+  // Browsers restore window scrolling on history navigation, but can reset a nested scroller.
+  const scrollKey = () => 'dom-scroll:' + (window.navigation?.currentEntry?.key || location.href);
+  window.addEventListener('pagehide', () => {
+    try { sessionStorage.setItem(scrollKey(), String(page.scrollTop)); } catch { /* Storage is optional. */ }
+  });
+  window.addEventListener('pageshow', event => {
+    const type = performance.getEntriesByType('navigation')[0]?.type;
+    if (event.persisted || (type !== 'back_forward' && type !== 'reload')) return;
+    try {
+      const saved = sessionStorage.getItem(scrollKey());
+      if (saved !== null) page.scrollTop = Number(saved);
+    } catch { /* Keep the browser's position if storage is unavailable. */ }
+  });
+}
 export const observeReveals = createStaggeredReveal();
 
 // Covered scenes have viewport geometry before the visitor can actually see them.
@@ -77,7 +98,7 @@ export function initSiteHeader(initIntro) {
 
   initIntro?.(intro, syncHeader);
   syncHeader();
-  window.addEventListener('scroll', syncHeader, { passive: true });
+  pageScroller.addEventListener('scroll', syncHeader, { passive: true });
   new ResizeObserver(syncHeader).observe(opening);
 
   const menu = header.querySelector('.landing-menu');
@@ -112,7 +133,11 @@ export function initSiteHeader(initIntro) {
   });
   header.querySelector('.landing-logo').addEventListener('click', () => { menu.open = false; });
   header.addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !header.contains(event.relatedTarget)) menu.open = false;
+    const next = event.relatedTarget;
+    if (!next || header.contains(next)) return;
+    // Safari focuses the scroll container on pointerdown, before a menu link receives its click.
+    if (next === page && !next.matches(':focus-visible')) return;
+    menu.open = false;
   });
 }
 
@@ -123,7 +148,7 @@ const dialogPanel = dialog.querySelector('[data-dialog-panel]');
 const dialogLogo = dialog.querySelector('.dialog-brand');
 
 export let lenis;
-if (landing?.querySelector('.hero')) {
+if (pageScroller === window && landing?.querySelector('.hero')) {
   gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     const smoothScroll = new Lenis({ anchors: true, stopInertiaOnNavigate: true });
     const advanceScroll = (time) => smoothScroll.raf(time * 1000);

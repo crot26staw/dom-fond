@@ -82,6 +82,41 @@ body:has([data-landing]) {
   margin: 0;
 }
 
+/* Clip the outer box so a mobile browser keeps the inner scroll separate from its viewport. */
+.page-viewport {
+  display: contents;
+  position: fixed;
+  inset: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: clip;
+}
+
+.page-scroll {
+  display: inherit;
+  height: 100%;
+  overflow: hidden auto;
+  overscroll-behavior-y: contain;
+}
+
+@media (pointer: coarse) {
+  .page-viewport {
+    display: block;
+  }
+}
+
+@media print {
+  .page-viewport {
+    /* Print all content, including when JS has retained the touch layout. */
+    display: contents !important;
+  }
+}
+
+body:has(:is(.landing-dialog, .story-dialog)[open]) > .page-viewport > .page-scroll,
+.page-scroll:has(.landing-menu[open]) {
+  overflow-y: hidden;
+}
+
 @media (min-width: 1200px) {
   html:has(.landing[data-landing]) {
     /* 1rem is 16px at the 1440px desktop reference width. */
@@ -99,9 +134,8 @@ body:has([data-landing]) {
 }
 
 .landing {
-  /* Sticky travel uses the stable full viewport. Only controls follow the visible edge. */
-  --scene-viewport-height: 100lvh;
-  --toolbar-overlap: max(0px, 100lvh - 100dvh);
+  /* Size the scenes for the space available with the browser controls expanded. */
+  --scene-viewport-height: 100svh;
   --accent: #b4966e;
   --ink: #2c231d;
   --white: #fff;
@@ -109,7 +143,7 @@ body:has([data-landing]) {
   --body: Manrope, sans-serif;
   --serif: Oranienbaum, Georgia, serif;
   --founder-height: 800px;
-  --founder-overlap: min(100lvh, var(--founder-height));
+  --founder-overlap: min(var(--scene-viewport-height), var(--founder-height));
   font-family: var(--body);
   color: var(--ink);
 }
@@ -476,7 +510,7 @@ body:has([data-landing]) {
     inset: calc(var(--menu-top) + 60px) 0 0;
     display: flex;
     flex-direction: column;
-    padding: clamp(16px, calc(25dvh - 128px), 75px) var(--menu-right) max(32px, env(safe-area-inset-bottom)) var(--menu-left);
+    padding: clamp(16px, calc(25svh - 128px), 75px) var(--menu-right) max(32px, env(safe-area-inset-bottom)) var(--menu-left);
     overflow-y: auto;
     overscroll-behavior: contain;
     color: var(--white);
@@ -515,7 +549,7 @@ body:has([data-landing]) {
   .compact-menu-actions {
     display: grid;
     gap: 12px;
-    margin-top: clamp(24px, 6.16dvh, 50px);
+    margin-top: clamp(24px, 6.16svh, 50px);
   }
 }
 
@@ -567,7 +601,7 @@ body:has([data-landing]) {
   .pill-sound {
     position: fixed;
     right: max(20px, env(safe-area-inset-right));
-    bottom: max(20px, env(safe-area-inset-bottom));
+    top: calc(100svh - 44px - max(20px, env(safe-area-inset-bottom)));
   }
 
   .hero-actions {
@@ -824,7 +858,7 @@ body:has([data-landing]) {
   }
 
   .program-card .program-copy {
-    inset: auto 0 var(--programs-caption-lift, 0px);
+    inset: auto 0 0;
     display: grid;
     gap: 8px;
     justify-items: center;
@@ -844,15 +878,6 @@ body:has([data-landing]) {
 
   .programs-intro {
     display: none;
-  }
-
-  /* The photo stays in place. Keep its caption and shade above the browser controls. */
-  .programs[data-programs-scroll] .program-card {
-    --programs-caption-lift: max(0px, var(--programs-card-top) + var(--program-card-max-height) + var(--programs-pin-top) - 100dvh);
-  }
-
-  .programs[data-programs-scroll] .program-card-media::after {
-    background: linear-gradient(transparent calc(var(--program-shade-start) - var(--programs-caption-lift)), rgb(0 0 0 / var(--program-shade-opacity)) calc(var(--program-shade-end) - var(--programs-caption-lift)));
   }
 }
 
@@ -1000,7 +1025,7 @@ body:has([data-landing]) {
 }
 
 .stories {
-  --stories-screen-height: max(100lvh, 420px);
+  --stories-screen-height: max(var(--scene-viewport-height), 420px);
   --story-card-width: min(550px, calc(100vw - 48px), 76svh);
   position: relative;
   isolation: isolate;
@@ -1029,7 +1054,7 @@ body:has([data-landing]) {
 
 .stories[data-stories-scroll] .stories-scene {
   position: sticky;
-  top: calc(100lvh - var(--stories-screen-height));
+  top: calc(var(--scene-viewport-height) - var(--stories-screen-height));
   height: var(--stories-screen-height);
   padding-block: 0;
 }
@@ -1746,7 +1771,7 @@ body:has([data-landing]) {
 
   /* Keep the rail above the expanded toolbar throughout the horizontal scroll. */
   .numbers[data-numbers-scroll] .number-cards {
-    bottom: max(var(--numbers-card-floor), calc(var(--scene-viewport-height) - 100svh + var(--numbers-rail-inset)));
+    bottom: max(var(--numbers-card-floor), var(--numbers-rail-inset));
   }
 
   .number-cards-viewport:focus-visible {
@@ -2384,7 +2409,7 @@ body:has([data-landing]) {
 
   .bread[data-bread-scroll] {
     --bread-layout-height: min(1024px, 100svh);
-    --bread-height: calc(var(--bread-layout-height) + var(--scene-viewport-height) - 100svh);
+    --bread-height: var(--bread-layout-height);
     --bread-picture-height: calc(var(--bread-layout-height) * 0.525390625);
     --bread-copy-top: calc(var(--bread-layout-height) * 0.630859375);
   }
@@ -2594,7 +2619,6 @@ body:has([data-landing]) {
   z-index: 1;
   gap: min(var(--donation-gap), 9svh);
   padding-block: 16px;
-  padding-bottom: calc(16px + var(--toolbar-overlap));
   background: none;
 }
 
@@ -2615,7 +2639,7 @@ body:has([data-landing]) {
   z-index: 2;
   grid-area: 1 / 1;
   min-height: 0;
-  padding-bottom: calc(24px + var(--toolbar-overlap));
+  padding-bottom: 24px;
 }
 
 .donation-form {

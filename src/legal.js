@@ -1,4 +1,4 @@
-import { landing, observeReveals, initSiteHeader } from './site.js';
+import { landing, observeReveals, initSiteHeader, pageScroller } from './site.js';
 
 initSiteHeader();
 observeReveals(landing);
@@ -20,7 +20,7 @@ if (contents) {
     active.setAttribute('aria-current', 'location');
   }
 
-  window.addEventListener('scroll', syncCurrentSection, { passive: true });
+  pageScroller.addEventListener('scroll', syncCurrentSection, { passive: true });
   window.addEventListener('resize', syncCurrentSection);
   window.addEventListener('pageshow', syncCurrentSection);
   document.fonts.ready.then(syncCurrentSection);

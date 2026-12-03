@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { pageScroller } from './site.js';
 import { initHeroFilm, lastFilmFrame } from './hero-film.js';
 import wideSheet from './assets/hero-frames-wide.webp';
 import mobileSheet from './assets/hero-frames-mobile.webp';
@@ -159,6 +160,7 @@ export function initHeroMotion(hero, observeReveals) {
     hero.dataset.heroScroll = '';
     measureScene();
     const trigger = ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: hero,
       start: 'top top',
       end: () => `+=${scrollDistance()}`,
@@ -169,8 +171,7 @@ export function initHeroMotion(hero, observeReveals) {
 
     const size = new ResizeObserver(() => {
       measureScene();
-      // Toolbar or orientation changes can resize the svh travel without
-      // changing the lvh film. Keep the handoff aligned with the next section.
+      // Keep the handoff aligned after a viewport resize or device rotation.
       if (Math.abs(scrollDistance() - (trigger.end - trigger.start)) > 1) ScrollTrigger.refresh();
       renderWindow();
     });

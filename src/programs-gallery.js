@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { pageScroller } from './site.js';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -307,6 +308,7 @@ export function initProgramsGallery(gallery, observeReveals) {
     }, { signal: listeners.signal });
 
     const trigger = ScrollTrigger.create({
+      scroller: pageScroller,
       trigger: section,
       start: () => `top ${getComputedStyle(scene).top}`,
       end: () => `+=${scrollDistance}`,
@@ -317,7 +319,7 @@ export function initProgramsGallery(gallery, observeReveals) {
     gallery.addEventListener('focus', () => {
       const firstCardTarget = trigger.start + firstCardScroll;
       if (trigger.scroll() < firstCardTarget && gallery.matches(':focus-visible')) {
-        window.scrollTo({ top: firstCardTarget, behavior: 'instant' });
+        trigger.scroll(firstCardTarget);
       }
     }, { signal: listeners.signal });
     let refreshFrame;

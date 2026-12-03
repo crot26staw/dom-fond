@@ -82,7 +82,7 @@
 
 .intro-sound {
   position: absolute;
-  inset: auto 0 calc(50px + var(--toolbar-overlap));
+  inset: auto 0 50px;
   display: grid;
   justify-items: center;
   gap: 16px;
