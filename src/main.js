@@ -635,6 +635,28 @@ function initBreadVideoCursor(scene) {
   window.addEventListener('resize', refreshPointer);
 }
 
+function pinWhenViewportFits(section, minimumHeight, setup) {
+  const viewport = landing.querySelector('.viewport-measure');
+  const motion = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  let animation;
+
+  function update() {
+    const fits = motion.matches && viewport.clientHeight >= minimumHeight(viewport.clientWidth);
+    if (fits === Boolean(animation)) return;
+    if (fits) {
+      animation = gsap.context(setup, section);
+    } else {
+      animation.revert();
+      animation = undefined;
+    }
+    ScrollTrigger.refresh(true);
+  }
+
+  update();
+  new ResizeObserver(update).observe(viewport);
+  motion.addEventListener('change', update);
+}
+
 function initBreadScene(section) {
   if (!section) return;
 
@@ -644,16 +666,14 @@ function initBreadScene(section) {
   const buttons = cards.map((card) => card.querySelector('.watch-button'));
   const previous = section.previousElementSibling;
   const previousBackground = previous?.querySelector('.scene-image');
-  const motion = '(prefers-reduced-motion: no-preference)';
-  const pinSizes = [
-    '(min-width: 1200px) and (min-height: 520px)',
-    '(min-width: 600px) and (max-width: 1199px) and (min-height: 600px)',
-    '(max-width: 599px) and (min-height: 665px)',
-  ];
+  function minimumHeight(width) {
+    if (width < 600) return 665;
+    return width < 1200 ? 600 : 520;
+  }
 
   initBreadVideoCursor(scene);
 
-  gsap.matchMedia().add(pinSizes.map((size) => `${motion} and ${size}`).join(', '), () => {
+  pinWhenViewportFits(section, minimumHeight, () => {
     section.dataset.breadScroll = '';
     const transitionProgress = gsap.utils.pipe(
       gsap.utils.normalize(0.14, 0.84),
@@ -737,7 +757,7 @@ function initDonationScene(section) {
   const panel = scene.querySelector('.donation-panel');
   const skip = intro.querySelector('[data-donation-skip]');
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference) and (min-height: 620px)', () => {
+  pinWhenViewportFits(section, () => 620, () => {
     section.dataset.donationScroll = '';
     const transition = gsap.timeline()
       .to(poster, { filter: 'blur(0.5rem)', scale: 0.82, duration: 0.23, ease: 'power1.inOut' }, 0.1)

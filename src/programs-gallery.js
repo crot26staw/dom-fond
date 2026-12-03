@@ -326,10 +326,11 @@ export function initProgramsGallery(gallery, observeReveals) {
       refreshFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
     });
     layoutResize.observe(title);
-    // On compact screens the browser toolbar changes the scene height throughout a swipe.
-    // Refresh for changes to the actual cards and copy, which determine the track geometry.
-    layoutResize.observe(compact ? gallery : scene);
-    if (compact) layoutResize.observe(intro);
+    layoutResize.observe(scene);
+    if (compact) {
+      layoutResize.observe(gallery);
+      layoutResize.observe(intro);
+    }
 
     return () => {
       trigger.kill();

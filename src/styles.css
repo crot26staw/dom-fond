@@ -99,7 +99,9 @@ body:has([data-landing]) {
 }
 
 .landing {
-  --opening-scene-height: 100dvh;
+  /* Sticky travel uses the stable full viewport. Only controls follow the visible edge. */
+  --scene-viewport-height: 100lvh;
+  --toolbar-overlap: max(0px, 100lvh - 100dvh);
   --accent: #b4966e;
   --ink: #2c231d;
   --white: #fff;
@@ -110,14 +112,6 @@ body:has([data-landing]) {
   --founder-overlap: min(100lvh, var(--founder-height));
   font-family: var(--body);
   color: var(--ink);
-}
-
-@media (max-width: 1199px) and (pointer: coarse) {
-  /* Chrome can expose the area behind the toolbar before dvh is updated.
-     Keep the film and both copies of the room on the same full-height stage. */
-  .landing {
-    --opening-scene-height: 100lvh;
-  }
 }
 
 .landing *,
@@ -132,6 +126,15 @@ body:has([data-landing]) {
 
 .landing img {
   display: block;
+}
+
+/* ResizeObserver reads the space available with both browser bars expanded. */
+.landing > .viewport-measure {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100svh;
+  visibility: hidden;
+  pointer-events: none;
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
@@ -163,20 +166,19 @@ body:has([data-landing]) {
 }
 
 .hero-scene {
-  height: 100dvh;
+  height: var(--scene-viewport-height);
 }
 
 .hero[data-hero-scroll] {
-  min-height: calc(var(--opening-scene-height) + var(--hero-scroll-distance));
+  min-height: calc(var(--scene-viewport-height) + var(--hero-scroll-distance));
   /* The room in the next section takes over at the end of the sticky travel. */
-  margin-bottom: calc(0px - var(--opening-scene-height));
+  margin-bottom: calc(0px - var(--scene-viewport-height));
 }
 
 .hero[data-hero-scroll] .hero-scene {
   position: sticky;
   z-index: 2;
   top: 0;
-  height: var(--opening-scene-height);
 }
 
 .hero[data-entered-room] .hero-scene {
@@ -582,7 +584,7 @@ body:has([data-landing]) {
 }
 
 .programs-scene {
-  height: max(100dvh, var(--programs-height));
+  height: max(var(--scene-viewport-height), var(--programs-height));
   background: inherit;
 }
 
@@ -610,14 +612,15 @@ body:has([data-landing]) {
 }
 
 .programs[data-programs-scroll] {
-  --programs-pinned-height: max(var(--opening-scene-height), var(--programs-content-height, 0px));
+  --programs-pinned-height: max(var(--scene-viewport-height), var(--programs-content-height, 0px));
+  --programs-pin-top: calc(var(--scene-viewport-height) - var(--programs-pinned-height));
   min-height: calc(var(--programs-pinned-height) + var(--programs-scroll-distance, 0px));
 }
 
 .programs[data-programs-scroll] .programs-scene {
   position: sticky;
   z-index: 1;
-  top: calc(var(--opening-scene-height) - var(--programs-pinned-height));
+  top: var(--programs-pin-top);
   height: var(--programs-pinned-height);
   touch-action: pan-y pinch-zoom;
 }
@@ -807,7 +810,13 @@ body:has([data-landing]) {
 
   .programs-gallery {
     --program-card-width: min(459px, 75vw);
-    --program-card-max-height: 533px;
+    --program-card-aspect: calc(460 / 650);
+    --program-card-min-height: 240px;
+    --program-card-max-height: calc(var(--program-card-width) / var(--program-card-aspect));
+  }
+
+  .programs[data-programs-scroll] .programs-gallery {
+    --program-card-max-height: min(var(--program-card-width) / var(--program-card-aspect), max(var(--program-card-min-height), var(--scene-viewport-height) - var(--programs-card-top) - var(--programs-bottom-gap)));
   }
 
   .programs-cards {
@@ -815,7 +824,7 @@ body:has([data-landing]) {
   }
 
   .program-card .program-copy {
-    inset: auto 0 0;
+    inset: auto 0 var(--programs-caption-lift, 0px);
     display: grid;
     gap: 8px;
     justify-items: center;
@@ -836,6 +845,15 @@ body:has([data-landing]) {
   .programs-intro {
     display: none;
   }
+
+  /* The photo stays in place. Keep its caption and shade above the browser controls. */
+  .programs[data-programs-scroll] .program-card {
+    --programs-caption-lift: max(0px, var(--programs-card-top) + var(--program-card-max-height) + var(--programs-pin-top) - 100dvh);
+  }
+
+  .programs[data-programs-scroll] .program-card-media::after {
+    background: linear-gradient(transparent calc(var(--program-shade-start) - var(--programs-caption-lift)), rgb(0 0 0 / var(--program-shade-opacity)) calc(var(--program-shade-end) - var(--programs-caption-lift)));
+  }
 }
 
 @media (min-width: 600px) and (max-width: 1199px) {
@@ -845,7 +863,6 @@ body:has([data-landing]) {
 
   .programs-gallery {
     --program-card-width: min(460px, 75vw);
-    --program-card-max-height: clamp(240px, 100svh - var(--programs-card-top) - 40px, 650px);
     --programs-card-top: calc(clamp(80px, 14.453125svh, 148px) + 135px);
     --programs-heading-gap: 37px;
     --programs-wave-padding: 0px;
@@ -866,7 +883,7 @@ body:has([data-landing]) {
 
 @media (max-width: 599px) {
   .programs {
-    --programs-height: 100dvh;
+    --programs-height: var(--scene-viewport-height);
     --mobile-programs-top: clamp(78px, 13.3svh, 108px);
   }
 
@@ -874,15 +891,16 @@ body:has([data-landing]) {
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: 100dvh;
+    min-height: var(--programs-height);
     height: auto;
     padding: var(--mobile-programs-top) 0 40px;
   }
 
   .programs-gallery {
     --program-card-width: min(310px, 100vw - 56px);
+    --program-card-aspect: calc(310 / 450);
+    --program-card-min-height: 200px;
     --programs-card-top: 281px;
-    --program-card-max-height: clamp(200px, 100svh - var(--programs-card-top) - 40px, 450px);
     --programs-gutter: 16px;
     --programs-wave-padding: 0px;
     position: relative;
@@ -1385,7 +1403,7 @@ body:has([data-landing]) {
 /* Keep the handoff and the horizontal rail in the same place when the URL bar moves. */
 .about-scene {
   --about-gutter: clamp(16px, 3.5vw, 50px);
-  --about-top: min(120px, 12svh);
+  --about-top: clamp(7svh, 37svh - 150px, min(120px, 12svh));
   --about-art-size: min(500px, 38vw, max(96px, calc(94svh - var(--about-top) - 100px)));
   display: grid;
   grid-template-rows: auto 1fr;
@@ -1405,6 +1423,7 @@ body:has([data-landing]) {
 .about[data-about-scroll] .about-scene {
   position: sticky;
   top: 0;
+  min-height: var(--scene-viewport-height);
 }
 
 .about-scene > .section-title {
@@ -1555,12 +1574,6 @@ body:has([data-landing]) {
   }
 }
 
-@media (max-height: 500px) {
-  .about-scene {
-    --about-top: 7svh;
-  }
-}
-
 @media (min-width: 600px) and (max-width: 1199px) and (max-aspect-ratio: 4 / 3) {
   .about-scene > .section-title {
     align-content: center;
@@ -1611,6 +1624,7 @@ body:has([data-landing]) {
 .numbers[data-numbers-scroll] .numbers-scene {
   position: sticky;
   top: 0;
+  height: var(--scene-viewport-height);
 }
 
 .about + .numbers,
@@ -1728,6 +1742,11 @@ body:has([data-landing]) {
   .numbers[data-numbers-scroll] .number-cards-viewport {
     overflow-x: hidden;
     touch-action: pan-y pinch-zoom;
+  }
+
+  /* The handoff measures the rail. Move only its contents with the toolbar. */
+  .numbers[data-numbers-scroll] .number-cards li {
+    translate: 0 calc(0px - var(--toolbar-overlap));
   }
 
   .number-cards-viewport:focus-visible {
@@ -2159,8 +2178,8 @@ body:has([data-landing]) {
 .bread {
   --bread-image: url("./assets/bread-frame2136143166.webp");
   /* Keep the sticky inset and its scroll trigger aligned as the mobile toolbar moves. */
-  --bread-height: max(520px, 100svh);
-  --bread-pin-top: max(0px, (100svh - var(--bread-height)) / 2);
+  --bread-height: max(520px, var(--scene-viewport-height));
+  --bread-pin-top: max(0px, (var(--scene-viewport-height) - var(--bread-height)) / 2);
   --bread-scroll-distance: 90svh;
   --bread-gutter: clamp(24px, 3.472vw, 50px);
   --bread-watch-start: 48.125%;
@@ -2364,7 +2383,10 @@ body:has([data-landing]) {
   }
 
   .bread[data-bread-scroll] {
-    --bread-height: min(1024px, 100svh);
+    --bread-layout-height: min(1024px, 100svh);
+    --bread-height: calc(var(--bread-layout-height) + var(--scene-viewport-height) - 100svh);
+    --bread-picture-height: calc(var(--bread-layout-height) * 0.525390625);
+    --bread-copy-top: calc(var(--bread-layout-height) * 0.630859375);
   }
 
   .bread-card {
@@ -2420,12 +2442,16 @@ body:has([data-landing]) {
 @media (max-width: 599px) {
   .bread,
   .bread[data-bread-scroll] {
-    --bread-height: 665px;
+    --bread-layout-height: 665px;
     --bread-picture-height: 314px;
     --bread-copy-top: 344px;
     --bread-gutter: 16px;
     --bread-watch-start: 125px;
     --bread-watch-end: 162px;
+  }
+
+  .bread {
+    --bread-height: 665px;
   }
 
   .bread-card {
@@ -2559,7 +2585,7 @@ body:has([data-landing]) {
 .donation[data-donation-scroll] .donation-scene {
   position: sticky;
   top: 0;
-  min-height: 100svh;
+  min-height: var(--scene-viewport-height);
   overflow: clip;
   background: #d9d9d9;
 }
@@ -2568,6 +2594,7 @@ body:has([data-landing]) {
   z-index: 1;
   gap: min(var(--donation-gap), 9svh);
   padding-block: 16px;
+  padding-bottom: calc(16px + var(--toolbar-overlap));
   background: none;
 }
 
@@ -2588,6 +2615,7 @@ body:has([data-landing]) {
   z-index: 2;
   grid-area: 1 / 1;
   min-height: 0;
+  padding-bottom: calc(24px + var(--toolbar-overlap));
 }
 
 .donation-form {

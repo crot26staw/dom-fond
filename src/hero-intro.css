@@ -4,11 +4,11 @@
 
 .hero-intro {
   --reveal-progress: 0;
-  --reveal-center: calc(-495.5px + (100dvh + 495.5px) * var(--reveal-progress));
+  --reveal-center: calc(-495.5px + (var(--scene-viewport-height) + 495.5px) * var(--reveal-progress));
   position: absolute;
   z-index: 4;
   inset: 0 0 auto;
-  height: 100dvh;
+  height: var(--scene-viewport-height);
   overflow: hidden;
   background: var(--hero-night);
   color: rgb(255 255 255 / 82%);
@@ -82,7 +82,7 @@
 
 .intro-sound {
   position: absolute;
-  inset: auto 0 50px;
+  inset: auto 0 calc(50px + var(--toolbar-overlap));
   display: grid;
   justify-items: center;
   gap: 16px;
