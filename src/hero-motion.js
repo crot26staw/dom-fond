@@ -1,9 +1,9 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import heroVideoUrl from '../hero-video.mp4?url';
-import mobileVideoUrl from './assets/hero-mobile-scrub.mp4?url';
+import { initHeroFilm, lastFilmFrame } from './hero-film.js';
+import wideSheet from './assets/hero-frames-wide.webp';
+import mobileSheet from './assets/hero-frames-mobile.webp';
 
-const videoFps = 24;
 const videoScroll = 180;
 const windowScroll = 95;
 const videoEnd = videoScroll / (videoScroll + windowScroll);
@@ -12,11 +12,11 @@ const ease = gsap.parseEase('power1.inOut');
 
 // Lower window pane [left, top, right, bottom] on each film's final frame, at half resolution.
 const desktopFilm = {
-  src: heroVideoUrl, width: 960, height: 540,
+  sheet: wideSheet, columns: 5, rows: 10, width: 960, height: 540,
   pane: [275, 166, 658, 485],
 };
 const mobileFilm = {
-  src: mobileVideoUrl, width: 360, height: 640,
+  sheet: mobileSheet, columns: 10, rows: 5, width: 360, height: 640,
   pane: [56, 226, 298, 475],
 };
 // Trace the opening between the curtains in coordinates relative to the pane.
@@ -26,24 +26,25 @@ const curtainOpening = [
   [0.275, 0.48], [0.335, 0.24],
 ];
 const actionsFadeStart = 92;
-const finalWindowFrame = 144;
 
 export function initHeroMotion(hero, observeReveals) {
   if (!hero) return;
 
   const scene = hero.querySelector('.hero-scene');
   const camera = scene.querySelector('.hero-camera');
-  const video = scene.querySelector('.hero-video');
-  const still = scene.querySelector('.hero-window-still');
   const actions = scene.querySelector('.hero-actions');
   const aperture = scene.querySelector('.hero-window');
   const room = aperture.querySelector('.hero-window-room');
   const programsRoom = hero.nextElementSibling?.querySelector('.programs-room');
 
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const events = new AbortController();
-    const mobile = window.matchMedia('(max-width: 599px)');
-    let film = mobile.matches ? mobileFilm : desktopFilm;
+  gsap.matchMedia().add({
+    motion: '(prefers-reduced-motion: no-preference)',
+    mobile: '(max-width: 599px)',
+    touch: '(pointer: coarse)',
+  }, ({ conditions: { motion, mobile, touch } }) => {
+    if (!motion) return;
+    const film = mobile ? mobileFilm : desktopFilm;
+    const player = initHeroFilm(camera, film, mobile || touch);
     // Reveal the heading through the same window mask as the room, before the section takes over.
     const programsTitle = hero.nextElementSibling?.querySelector('.programs-title');
     const roomTitle = programsTitle?.cloneNode(true);
@@ -53,8 +54,6 @@ export function initHeroMotion(hero, observeReveals) {
     }
     let progress = 0;
     let scrollProgress = 0;
-    let displayedFrame = 0;
-    let seekRequest = 0;
     let renderedFrame = -1;
     let renderedEntry = -1;
     let titleRevealed = false;
@@ -76,7 +75,7 @@ export function initHeroMotion(hero, observeReveals) {
     function renderWindow() {
       const entry = clampProgress((scrollProgress - videoEnd) / (1 - videoEnd));
       const entering = entry > 0;
-      const frame = entering ? finalWindowFrame : displayedFrame;
+      const frame = Math.round(progress * lastFilmFrame);
       if (frame !== renderedFrame) {
         const actionsFade = clampProgress((frame - actionsFadeStart) / 27);
         actions.style.opacity = 1 - ease(actionsFade);
@@ -87,7 +86,6 @@ export function initHeroMotion(hero, observeReveals) {
       renderedEntry = entry;
       hero.toggleAttribute('data-entered-room', entry >= 1);
 
-      still.hidden = !entering;
       if (!entering) {
         camera.style.removeProperty('transform');
         camera.style.removeProperty('transform-origin');
@@ -126,38 +124,7 @@ export function initHeroMotion(hero, observeReveals) {
       if (opening > 0) revealProgramsTitle();
     }
 
-    function seekVideo() {
-      seekRequest = 0;
-      if (video.seeking || !Number.isFinite(video.duration)) return;
-
-      // Finish on the last frame instead of seeking past it.
-      const lastFrame = Math.round(video.duration * videoFps) - 1;
-      const frame = Math.round(progress * lastFrame);
-      const time = frame === 0 ? 0 : (frame + 0.25) / videoFps;
-      if (Math.abs(video.currentTime - time) > 0.5 / videoFps) video.currentTime = time;
-    }
-
-    function scheduleSeek() {
-      // Coalesce touch updates and let the last decoded frame reach the display
-      // before starting another seek, including when the user reverses a swipe.
-      if (!seekRequest && !video.seeking) seekRequest = requestAnimationFrame(seekVideo);
-    }
-
-    function showVideoFrame() {
-      if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-
-      video.hidden = false;
-      displayedFrame = Math.floor(video.currentTime * videoFps);
-      renderWindow();
-
-      // If scrolling continued during this seek, render the newest requested frame next.
-      scheduleSeek();
-    }
-
     function resetMedia() {
-      cancelAnimationFrame(seekRequest);
-      seekRequest = 0;
-      video.hidden = true;
       delete hero.dataset.heroScroll;
       delete hero.dataset.heroStarted;
       delete hero.dataset.enteredRoom;
@@ -168,7 +135,6 @@ export function initHeroMotion(hero, observeReveals) {
       actions.inert = false;
       room.style.removeProperty('height');
       roomTitle?.remove();
-      still.hidden = true;
       aperture.style.removeProperty('--window-opening');
       aperture.style.removeProperty('clip-path');
     }
@@ -177,8 +143,8 @@ export function initHeroMotion(hero, observeReveals) {
       scrollProgress = nextProgress;
       hero.toggleAttribute('data-hero-started', scrollProgress > 0);
       progress = clampProgress(scrollProgress / videoEnd);
+      player.render(progress);
       renderWindow();
-      scheduleSeek();
     }
 
     function measureScene() {
@@ -201,7 +167,6 @@ export function initHeroMotion(hero, observeReveals) {
       onRefresh: updateScroll,
     });
 
-    const { signal } = events;
     const size = new ResizeObserver(() => {
       measureScene();
       // Toolbar or orientation changes can resize the svh travel without
@@ -211,44 +176,19 @@ export function initHeroMotion(hero, observeReveals) {
     });
     size.observe(scene);
     size.observe(hero);
-    video.addEventListener('loadedmetadata', scheduleSeek, { signal });
-    video.addEventListener('loadeddata', showVideoFrame, { signal });
-    video.addEventListener('seeked', showVideoFrame, { signal });
-    video.addEventListener('error', () => {
-      trigger.kill();
-      events.abort();
-      size.disconnect();
-      resetMedia();
-      revealProgramsTitle();
-      ScrollTrigger.refresh();
-    }, { signal });
-
-    function loadFilm() {
-      film = mobile.matches ? mobileFilm : desktopFilm;
-      video.hidden = true;
-      displayedFrame = 0;
-      renderedEntry = -1;
-      renderWindow();
-      video.src = film.src;
-    }
 
     const visibility = new IntersectionObserver(([entry]) => {
       if (!entry.isIntersecting) return;
-      loadFilm();
-      mobile.addEventListener('change', loadFilm, { signal });
+      player.load();
       visibility.disconnect();
     });
     visibility.observe(scene);
 
     return () => {
       visibility.disconnect();
-      events.abort();
+      player.dispose();
       size.disconnect();
       resetMedia();
-      if (video.hasAttribute('src')) {
-        video.removeAttribute('src');
-        video.load();
-      }
     };
   });
 }

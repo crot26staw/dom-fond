@@ -202,8 +202,22 @@ body:has([data-landing]) {
     radial-gradient(circle at calc(var(--window-x) + 6vw) calc(var(--window-y) - 3vh), white calc(var(--window-opening) * 0.82 - var(--window-feather)), transparent calc(var(--window-opening) * 0.82));
 }
 
-.landing .hero-window-still[hidden] {
-  display: none;
+.hero-poster {
+  transform-origin: 60% 83%;
+  transform: scale(var(--poster-scale, 1));
+}
+
+.hero-window-still {
+  opacity: var(--window-opacity, 0);
+}
+
+.hero-film {
+  opacity: 0;
+  transition: opacity 150ms linear;
+}
+
+.hero-film[data-visible] {
+  opacity: 1;
 }
 
 .hero-title {
