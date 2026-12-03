@@ -3,6 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="format-detection" content="telephone=no" />
     <link rel="stylesheet" href="./src/styles.css" />
     <link rel="stylesheet" href="./src/hero-intro.css" />
     <title>Благотворительный фонд «ДОМ»</title>
@@ -151,40 +152,43 @@
                   <h3>Альбина<br /> и Дмитрий</h3>
                   <p>Помогаем Дмитрию пройти реабилитацию, восстановить здоровье и вернуться к полноценной жизни</p>
                 </div>
-                <button class="story-play" type="button" data-story-play aria-label="Смотреть историю Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
+                <button class="story-play" type="button" data-story-play aria-label="Смотреть видео фонда к истории Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
                   <img src="./src/assets/stories-play.svg" alt="" width="24" height="24" />
                 </button>
               </div>
             </article>
-            <article class="story-card story-card-mobile">
+            <article class="story-card">
               <div class="story-card-face">
-                <img class="story-poster" loading="lazy" src="./src/assets/stories-card1.webp" alt="" />
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-polina.webp" alt="" />
                 <div class="story-caption">
-                  <h3>Ольга, 65 лет</h3>
-                  <p>Оплатили аренду жилья на 3 месяца и обеспечили семью продуктами</p>
+                  <h3>Полина<br /> Ивановна</h3>
+                  <p>Помогаем Полине Ивановне, оставшейся без жилья. Обеспечили её временным домом и&nbsp;продолжаем окружать заботой и&nbsp;вниманием</p>
                 </div>
-              </div>
-            </article>
-            <article class="story-card story-card-wide">
-              <div class="story-card-face">
-                <img class="story-poster" loading="lazy" src="./src/assets/stories-poster.webp" alt="" />
-                <div class="story-caption">
-                  <h3>Альбина<br /> и Дмитрий</h3>
-                  <p>Помогаем Дмитрию пройти реабилитацию, восстановить здоровье и вернуться к полноценной жизни</p>
-                </div>
-                <button class="story-play" type="button" data-story-play aria-label="Смотреть историю Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
+                <button class="story-play" type="button" data-story-play aria-label="Смотреть видео фонда к истории Полины Ивановны" aria-haspopup="dialog" aria-controls="story-dialog">
                   <img src="./src/assets/stories-play.svg" alt="" width="24" height="24" />
                 </button>
               </div>
             </article>
-            <article class="story-card story-card-wide">
+            <article class="story-card">
               <div class="story-card-face">
-                <img class="story-poster" loading="lazy" src="./src/assets/stories-poster.webp" alt="" />
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-nina.webp" alt="" />
                 <div class="story-caption">
-                  <h3>Альбина<br /> и Дмитрий</h3>
-                  <p>Помогаем Дмитрию пройти реабилитацию, восстановить здоровье и вернуться к полноценной жизни</p>
+                  <h3>Татьяна<br /> и Нина</h3>
+                  <p>Помогли 16-летней Нине пройти генетическое обследование для выяснения причин эпилепсии и&nbsp;подбора лечения</p>
                 </div>
-                <button class="story-play" type="button" data-story-play aria-label="Смотреть историю Альбины и Дмитрия" aria-haspopup="dialog" aria-controls="story-dialog">
+                <button class="story-play" type="button" data-story-play aria-label="Смотреть видео фонда к истории Татьяны и Нины" aria-haspopup="dialog" aria-controls="story-dialog">
+                  <img src="./src/assets/stories-play.svg" alt="" width="24" height="24" />
+                </button>
+              </div>
+            </article>
+            <article class="story-card">
+              <div class="story-card-face">
+                <img class="story-poster" loading="lazy" src="./src/assets/stories-maria.webp" alt="" />
+                <div class="story-caption">
+                  <h3>Мария<br /> Аркадьевна</h3>
+                  <p>Помогаем семье Марии Аркадьевны: обеспечили мужа необходимыми лекарствами и&nbsp;продолжаем поддерживать семью.</p>
+                </div>
+                <button class="story-play" type="button" data-story-play aria-label="Смотреть видео фонда к истории Марии Аркадьевны" aria-haspopup="dialog" aria-controls="story-dialog">
                   <img src="./src/assets/stories-play.svg" alt="" width="24" height="24" />
                 </button>
               </div>
@@ -339,13 +343,13 @@
         </div>
       </section>
       <section class="bread" id="projects" data-bread-scene aria-label="Проекты фонда">
-        <div class="bread-scene">
-          <article class="bread-card" data-reveal aria-labelledby="bread-title">
+        <div class="bread-scene" data-reveal>
+          <article class="bread-card" aria-labelledby="bread-title">
             <div class="bread-picture" aria-hidden="true"></div>
             <div class="bread-content">
               <div class="bread-copy section-title">
-                <h2 id="bread-title">Иногда помощь<br />начинается<br class="bread-narrow-break" /> с самого<br class="bread-wide-break" /> простого</h2>
-                <p>Каждый день человек может получить хлеб<br class="bread-narrow-break" /> и свежую выпечку бесплатно</p>
+                <h2 id="bread-title">Здесь каждый день <br class="bread-mobile-break" />можно получить хлеб <br class="bread-mobile-break" />бесплатно</h2>
+                <p>Каждый человек может получить <br class="bread-mobile-break" />свежий хлеб и выпечку</p>
               </div>
               <p class="bread-note">Без справок.<br />Без анкет.<br />Без объяснений.</p>
             </div>
@@ -353,14 +357,14 @@
               <span class="watch-label">Смотреть <span><img src="./src/assets/bread-arrow-back2.svg" alt="" width="24" height="24" /></span></span>
             </button>
           </article>
-          <article class="bread-card" data-reveal aria-labelledby="spiritual-support-title">
+          <article class="bread-card" aria-labelledby="spiritual-support-title">
             <div class="bread-picture" aria-hidden="true"></div>
             <div class="bread-content">
               <div class="bread-copy section-title">
-                <h2 id="spiritual-support-title">Иногда человеку нужна не только материальная помощь</h2>
-                <p>Мы&nbsp;помогаем людям найти духовную поддержку, обрести надежду и&nbsp;почувствовать, что они не&nbsp;одни</p>
+                <h2 id="spiritual-support-title">Здесь можно найти <br class="bread-mobile-break" />не только помощь, <br class="bread-mobile-break" />но и поддержку</h2>
+                <p>Мы помогаем людям обрести духовную опору, найти смысл и почувствовать, что&nbsp;они&nbsp;не&nbsp;одни.</p>
               </div>
-              <p class="bread-note">Для тех, кто ищет опору.<br />Смысл и путь к богу</p>
+              <p class="bread-note">Для тех, кто ищет опору.<br />Смысл и путь к Богу</p>
             </div>
             <button class="watch-button" type="button" data-project-video="spiritual-support" aria-label="Смотреть видео о духовной поддержке" aria-haspopup="dialog" aria-controls="story-dialog">
               <span class="watch-label">Смотреть <span><img src="./src/assets/bread-arrow-back2.svg" alt="" width="24" height="24" /></span></span>
@@ -389,14 +393,16 @@
             <form class="donation-form" data-reveal aria-labelledby="donation-form-title" data-static-form>
               <div class="donation-form-copy">
                 <p class="eyebrow">Пожертвовать</p>
-                <h3 id="donation-form-title">Всё добро, которое вы делаете, обязательно к вам вернётся</h3>
-                <p class="body-copy">Выберите сумму и формат — разово или ежемесячно. Ваш вклад войдёт в эндаумент-капитал фонда</p>
+                <h3 id="donation-form-title">Всё добро, которое вы&nbsp;делаете, обязательно к&nbsp;вам&nbsp;вернётся</h3>
+                <p class="body-copy">Выберите сумму и&nbsp;формат&nbsp;— разово или ежемесячно. Ваш вклад войдёт в&nbsp;эндаумент&#8209;капитал фонда</p>
               </div>
               <div class="donation-form-controls">
                 <div class="donation-form-fields">
                   <fieldset class="donation-frequency" aria-label="Регулярность пожертвования">
-                    <label><input name="frequency" type="radio" value="once" checked />Разовое пожертвование</label>
-                    <label><input name="frequency" type="radio" value="monthly" />Ежемесячная помощь</label>
+                    <div class="frequency-options">
+                      <label><input name="frequency" type="radio" value="once" checked />Разовое пожертвование</label>
+                      <label><input name="frequency" type="radio" value="monthly" />Ежемесячная помощь</label>
+                    </div>
                   </fieldset>
                   <div class="donation-amount">
                     <div><input class="dialog-field" name="amount" value="1000" type="number" min="1" inputmode="numeric" aria-label="Сумма в рублях" required /><span>₽</span></div>

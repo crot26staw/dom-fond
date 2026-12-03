@@ -231,7 +231,7 @@ dialog.addEventListener('close', () => {
 });
 
 const videos = {
-  story: { title: 'Видео истории Альбины и Дмитрия', source: storyVideoUrl },
+  story: { title: 'Видео о работе фонда', source: storyVideoUrl },
   bread: { title: 'Видео о бесплатном хлебе', source: storyVideoUrl },
   'spiritual-support': { title: 'Видео о духовной поддержке', source: storyVideoUrl },
   donation: { title: 'Видео о фонде', source: storyVideoUrl },

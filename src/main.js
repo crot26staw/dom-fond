@@ -67,12 +67,8 @@ function initStoryCards(section) {
   const nextSection = section.nextElementSibling;
   const founder = nextSection?.matches('.founder') ? nextSection : null;
 
-  gsap.matchMedia().add({
-    motion: '(prefers-reduced-motion: no-preference)',
-    phone: '(max-width: 599px)',
-  }, ({ conditions: { motion } }) => {
-    if (!motion) return;
-    const cards = [...section.querySelectorAll('.story-card')].filter(card => card.offsetWidth > 0);
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
+    const cards = [...section.querySelectorAll('.story-card')];
     if (cards.length < 2) return;
     const faces = cards.map(card => card.querySelector('.story-card-face'));
     section.dataset.storiesScroll = '';
@@ -647,7 +643,7 @@ function pinWhenViewportFits(section, minimumHeight, setup) {
   let animation;
 
   function update() {
-    const fits = motion.matches && viewport.clientHeight >= minimumHeight(viewport.clientWidth);
+    const fits = motion.matches && viewport.clientHeight >= minimumHeight;
     if (fits === Boolean(animation)) return;
     if (fits) {
       animation = gsap.context(setup, section);
@@ -670,16 +666,9 @@ function initBreadScene(section) {
   const cards = [...scene.querySelectorAll('.bread-card')];
   const content = cards.map((card) => card.querySelector('.bread-content'));
   const buttons = cards.map((card) => card.querySelector('.watch-button'));
-  const previous = section.previousElementSibling;
-  const previousBackground = previous?.querySelector('.scene-image');
-  function minimumHeight(width) {
-    if (width < 600) return 665;
-    return width < 1200 ? 600 : 520;
-  }
-
   initBreadVideoCursor(scene);
 
-  pinWhenViewportFits(section, minimumHeight, () => {
+  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
     section.dataset.breadScroll = '';
     const transitionProgress = gsap.utils.pipe(
       gsap.utils.normalize(0.14, 0.84),
@@ -691,7 +680,6 @@ function initBreadScene(section) {
     function updateScene({ progress }) {
       const reveal = transitionProgress(progress);
       scene.style.setProperty('--bread-scene-progress', reveal);
-      section.toggleAttribute('data-bread-advanced', progress > 0);
       const nextIndex = reveal < 0.5 ? 0 : 1;
       if (nextIndex === activeIndex) return;
 
@@ -699,30 +687,20 @@ function initBreadScene(section) {
       activeIndex = nextIndex;
       cards.forEach((card, index) => {
         card.toggleAttribute('data-active', index === activeIndex);
-        holdReveals(card, index !== activeIndex);
         if (index === activeIndex) content[index].removeAttribute('aria-hidden');
         else content[index].setAttribute('aria-hidden', 'true');
       });
       if (focusedButton) buttons[activeIndex].focus({ preventScroll: true });
     }
 
-    function refreshScene(trigger) {
-      // Match the visible edge of the preceding section while the scene stays centered.
-      if (previousBackground?.naturalHeight) {
-        scene.style.setProperty('--bread-previous-height', `${previous.offsetHeight}px`);
-        scene.style.setProperty('--bread-previous-ratio', previousBackground.naturalWidth / previousBackground.naturalHeight);
-      }
-      updateScene(trigger);
-    }
-
     updateScene({ progress: 0 });
     const trigger = ScrollTrigger.create({
       scroller: pageScroller,
       trigger: section,
-      start: () => `top ${getComputedStyle(scene).top}`,
+      start: 'top top',
       end: () => `+=${section.offsetHeight - scene.offsetHeight}`,
       onUpdate: updateScene,
-      onRefresh: refreshScene,
+      onRefresh: updateScene,
     });
 
     function revealFocusedButton(event) {
@@ -741,12 +719,8 @@ function initBreadScene(section) {
     return () => {
       scene.removeEventListener('focusin', revealFocusedButton);
       scene.style.removeProperty('--bread-scene-progress');
-      scene.style.removeProperty('--bread-previous-height');
-      scene.style.removeProperty('--bread-previous-ratio');
       delete section.dataset.breadScroll;
-      delete section.dataset.breadAdvanced;
       cards.forEach((card, index) => {
-        holdReveals(card, false);
         card.removeAttribute('data-active');
         content[index].removeAttribute('aria-hidden');
       });
@@ -764,7 +738,7 @@ function initDonationScene(section) {
   const panel = scene.querySelector('.donation-panel');
   const skip = intro.querySelector('[data-donation-skip]');
 
-  pinWhenViewportFits(section, () => 620, () => {
+  pinWhenViewportFits(section, 620, () => {
     section.dataset.donationScroll = '';
     const transition = gsap.timeline()
       .to(poster, { filter: 'blur(0.5rem)', scale: 0.82, duration: 0.23, ease: 'power1.inOut' }, 0.1)
