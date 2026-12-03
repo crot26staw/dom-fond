@@ -1,21 +1,8 @@
-import 'lenis/dist/lenis.css';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { initHeroMotion } from './hero-motion.js';
 import { initProgramsGallery } from './programs-gallery.js';
-import { createStaggeredReveal } from './staggered-reveal.js';
-import storyVideoUrl from './assets/stories-video.mp4?url';
-
-const landing = document.querySelector('[data-landing]');
-const observeReveals = createStaggeredReveal();
-
-// Covered scenes have viewport geometry before the visitor can actually see them.
-function holdReveals(scope, hold) {
-  if (scope.hasAttribute('data-reveal-hold') === hold) return;
-  scope.toggleAttribute('data-reveal-hold', hold);
-  if (!hold) observeReveals(scope);
-}
+import { landing, observeReveals, holdReveals, initSiteHeader, lenis } from './site.js';
 
 function initHeroIntro(intro, syncHeader) {
   if (!intro) return;
@@ -278,141 +265,11 @@ function initStoriesGallery(staticGallery) {
   });
 }
 
-function initBackgroundMusic(landing) {
-  const music = landing?.querySelector('#background-music');
-  if (!music) return;
-
-  const buttons = landing.querySelectorAll('button[aria-controls="background-music"]');
-  const volume = 0.2;
-  music.volume = volume;
-  let context;
-
-  function syncButtons() {
-    const playing = !music.paused && !music.ended && !music.error;
-    for (const button of buttons) {
-      button.setAttribute('aria-pressed', String(playing));
-      button.title = playing ? 'Приостановить музыку' : 'Включить музыку';
-    }
-  }
-
-  async function toggleMusic() {
-    if (!music.paused && !music.error) {
-      music.pause();
-      return;
-    }
-
-    try {
-      if (music.error) music.load();
-      // Use a gain node on devices that keep media element volume fixed at 1.
-      if (music.volume !== volume && !context) {
-        context = new AudioContext();
-        const gain = context.createGain();
-        gain.gain.value = volume;
-        context.createMediaElementSource(music).connect(gain).connect(context.destination);
-      }
-      await Promise.all([context?.resume(), music.play()]);
-    } catch (error) {
-      if (error.name !== 'AbortError') music.pause();
-      syncButtons();
-    }
-  }
-
-  for (const event of ['playing', 'pause', 'ended', 'error']) {
-    music.addEventListener(event, syncButtons);
-  }
-  for (const button of buttons) button.addEventListener('click', toggleMusic);
-  syncButtons();
-}
-
-function initLandingHeader(landing) {
-  const header = landing?.querySelector('.landing-header');
-  const hero = landing?.querySelector('.hero');
-  if (!header || !hero) return;
-
-  const intro = hero.querySelector('[data-hero-intro]');
-  const programs = hero.nextElementSibling;
-  function syncHeader() {
-    const overHero = programs.getBoundingClientRect().top >= 1;
-    if (!overHero) holdReveals(header, false);
-    header.toggleAttribute('data-filled-nav', !overHero);
-    header.inert = overHero && intro?.hasAttribute('data-intro-active');
-  }
-
-  initHeroIntro(intro, syncHeader);
-  syncHeader();
-  window.addEventListener('scroll', syncHeader, { passive: true });
-  new ResizeObserver(syncHeader).observe(hero);
-
-  const menu = header.querySelector('.landing-menu');
-  const nav = menu.querySelector('.landing-nav');
-  const compact = window.matchMedia('(max-width: 1199px)');
-  const summary = menu.querySelector('summary');
-  const coveredContent = document.querySelectorAll('[data-landing] > section, .landing-footer');
-  function syncMenu() {
-    const expanded = compact.matches && menu.open;
-    coveredContent.forEach(element => { element.inert = expanded; });
-    summary.setAttribute('aria-label', menu.open ? 'Закрыть меню' : 'Меню');
-  }
-  function placeNavigation() {
-    menu.open = false;
-    syncMenu();
-    menu.hidden = !compact.matches;
-    if (compact.matches) menu.append(nav);
-    else header.prepend(nav);
-  }
-  placeNavigation();
-  compact.addEventListener('change', placeNavigation);
-  menu.addEventListener('toggle', syncMenu);
-
-  menu.addEventListener('click', (event) => {
-    if (event.target.closest('a, [data-dialog]')) menu.open = false;
-  });
-  header.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && menu.open) {
-      menu.open = false;
-      summary.focus();
-    }
-  });
-  document.addEventListener('pointerdown', (event) => {
-    if (menu.open && !header.contains(event.target)) menu.open = false;
-  });
-  header.querySelector('.landing-logo').addEventListener('click', () => { menu.open = false; });
-  header.addEventListener('focusout', (event) => {
-    if (event.relatedTarget && !header.contains(event.relatedTarget)) menu.open = false;
-  });
-}
-
-initLandingHeader(landing);
-initBackgroundMusic(landing);
+initSiteHeader(initHeroIntro);
 initHeroMotion(landing?.querySelector('.hero'), observeReveals);
 initProgramsGallery(landing?.querySelector('[data-programs-gallery]'), observeReveals);
 initStoryCards(landing?.querySelector('.stories'));
 initStoriesGallery(landing?.querySelector('.stories-gallery'));
-
-const dialog = document.querySelector('#action-dialog');
-const videoDialog = document.querySelector('#story-dialog');
-const player = videoDialog.querySelector('video');
-const dialogPanel = dialog.querySelector('[data-dialog-panel]');
-const dialogLogo = dialog.querySelector('.dialog-brand');
-
-let lenis;
-if (landing) {
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const smoothScroll = new Lenis({ anchors: true, stopInertiaOnNavigate: true });
-    const advanceScroll = (time) => smoothScroll.raf(time * 1000);
-    lenis = smoothScroll;
-    smoothScroll.on('scroll', ScrollTrigger.update);
-    gsap.ticker.add(advanceScroll);
-    gsap.ticker.lagSmoothing(0);
-    if (dialog.open || videoDialog.open) smoothScroll.stop();
-
-    return () => {
-      gsap.ticker.remove(advanceScroll);
-      smoothScroll.destroy();
-      lenis = undefined;
-    };
-  });
-}
 
 function prepareSceneHandoff(section, scene, content, nextSection) {
   if (!nextSection) return;
@@ -870,43 +727,6 @@ function initBreadScene(section) {
   });
 }
 
-function initFormBackgroundVideos() {
-  const backgrounds = document.querySelectorAll('.form-background-video');
-  gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-    const visible = new Set();
-    function syncPlayback() {
-      for (const video of backgrounds) {
-        const inActiveForm = dialog.open === dialog.contains(video);
-        if (visible.has(video) && inActiveForm && !videoDialog.open && !document.hidden) {
-          // Keep the poster if the browser blocks background playback.
-          if (video.paused) video.play().catch(() => {});
-        } else {
-          video.pause();
-        }
-      }
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) {
-        if (entry.isIntersecting) visible.add(entry.target);
-        else visible.delete(entry.target);
-      }
-      syncPlayback();
-    });
-    backgrounds.forEach(video => observer.observe(video));
-    dialog.addEventListener('toggle', syncPlayback);
-    videoDialog.addEventListener('toggle', syncPlayback);
-    document.addEventListener('visibilitychange', syncPlayback);
-    return () => {
-      observer.disconnect();
-      dialog.removeEventListener('toggle', syncPlayback);
-      videoDialog.removeEventListener('toggle', syncPlayback);
-      document.removeEventListener('visibilitychange', syncPlayback);
-      backgrounds.forEach(video => video.pause());
-    };
-  });
-}
-
 function initDonationScene(section) {
   if (!section) return;
 
@@ -940,7 +760,7 @@ function initDonationScene(section) {
     const trigger = ScrollTrigger.create({
       trigger: section,
       start: 'top top',
-      end: () => `+=${section.offsetHeight - scene.offsetHeight}`,
+      end: () => `+=${getComputedStyle(section, '::after').height}`,
       animation: transition,
       scrub: true,
       onUpdate: syncInteractivity,
@@ -1043,111 +863,5 @@ initCapitalTyping(landing?.querySelector('[data-capital-value]'));
 initDocumentPreview(landing?.querySelector('[data-document-list]'));
 initBreadScene(landing?.querySelector('[data-bread-scene]'));
 initDonationScene(landing?.querySelector('[data-donation-scene]'));
-initFormBackgroundVideos();
 initFaq(landing?.querySelector('.faq-list'));
 observeReveals(landing);
-observeReveals(document.querySelector('.landing-footer'));
-observeReveals(dialog);
-observeReveals(videoDialog);
-
-let dialogTrigger;
-document.addEventListener('click', (event) => {
-  const trigger = event.target.closest('[data-dialog]');
-  if (!trigger) return;
-
-  const form = document.getElementById(trigger.dataset.dialog);
-  dialogPanel.replaceChildren(form.content.cloneNode(true));
-  dialog.querySelector('[data-donate-caption]').hidden = trigger.dataset.dialog !== 'donate';
-  dialogTrigger = trigger.closest('.landing-menu')?.querySelector('summary') ?? trigger;
-  dialog.showModal();
-  lenis?.stop();
-  dialog.querySelector('[data-dialog-close]').focus({ preventScroll: true });
-});
-
-dialog.querySelector('[data-dialog-close]').addEventListener('click', () => dialog.close());
-dialogLogo.addEventListener('click', () => dialog.close());
-dialog.addEventListener('close', () => {
-  if (!videoDialog.open) lenis?.start();
-  dialogTrigger?.focus({ preventScroll: true });
-});
-
-const videos = {
-  story: { title: 'Видео истории Альбины и Дмитрия', source: storyVideoUrl },
-  bread: { title: 'Видео о бесплатном хлебе', source: storyVideoUrl },
-  'spiritual-support': { title: 'Видео о духовной поддержке', source: storyVideoUrl },
-  donation: { title: 'Видео о фонде', source: storyVideoUrl },
-};
-let videoTrigger;
-const videoError = videoDialog.querySelector('.story-video-error');
-
-function openVideo(event) {
-  const trigger = event.target.closest('[data-story-play], [data-project-video], [data-video]');
-  if (!trigger || videoDialog.open) return;
-
-  const { title, source } = videos[trigger.dataset.video ?? trigger.dataset.projectVideo ?? 'story'];
-  videoTrigger = trigger;
-  videoDialog.setAttribute('aria-label', title);
-  player.setAttribute('aria-label', title);
-  videoError.hidden = true;
-  if (player.getAttribute('src') !== source || player.error) {
-    player.style.removeProperty('--video-ratio');
-    player.src = source;
-  }
-  videoDialog.showModal();
-  lenis?.stop();
-  player.play().catch(() => {
-    if (player.error && videoDialog.open) videoError.hidden = false;
-  });
-}
-
-landing?.addEventListener('click', openVideo);
-dialog.addEventListener('click', openVideo);
-
-player.addEventListener('loadedmetadata', () => {
-  if (player.videoHeight) player.style.setProperty('--video-ratio', player.videoWidth / player.videoHeight);
-});
-
-player.addEventListener('error', () => {
-  if (videoDialog.open) videoError.hidden = false;
-});
-
-videoDialog.querySelector('.story-close').addEventListener('click', () => videoDialog.close());
-videoDialog.addEventListener('click', (event) => {
-  if (event.target === videoDialog) videoDialog.close();
-});
-
-videoDialog.addEventListener('close', () => {
-  if (videoDialog.open) return;
-
-  player.pause();
-  player.currentTime = 0;
-  if (!dialog.open) lenis?.start();
-  videoTrigger?.focus({ preventScroll: true });
-});
-
-function syncAmountPresets(amount) {
-  amount.form.querySelectorAll('[data-amount]').forEach((item) => {
-    item.setAttribute('aria-pressed', String(item.dataset.amount === amount.value));
-  });
-}
-
-document.addEventListener('click', (event) => {
-  const preset = event.target.closest('[data-static-form] [data-amount]');
-  if (!preset) return;
-
-  const amount = preset.form.elements.amount;
-  amount.value = preset.dataset.amount;
-  syncAmountPresets(amount);
-  if (!amount.value) amount.focus();
-});
-
-document.addEventListener('input', (event) => {
-  if (event.target.matches('[data-static-form] input[name="amount"]')) syncAmountPresets(event.target);
-});
-
-document.addEventListener('submit', (event) => {
-  if (!event.target.matches('form[data-static-form]')) return;
-
-  event.preventDefault();
-  event.target.querySelector('.form-message').hidden = false;
-});

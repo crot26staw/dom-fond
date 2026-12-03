@@ -25,7 +25,7 @@ const curtainOpening = [
   [0.88, 0.87], [0.855, 1], [0.165, 1], [0.145, 0.89], [0.205, 0.72],
   [0.275, 0.48], [0.335, 0.24],
 ];
-const titleFadeStart = 92;
+const actionsFadeStart = 92;
 const finalWindowFrame = 144;
 
 export function initHeroMotion(hero, observeReveals) {
@@ -35,8 +35,7 @@ export function initHeroMotion(hero, observeReveals) {
   const camera = scene.querySelector('.hero-camera');
   const video = scene.querySelector('.hero-video');
   const still = scene.querySelector('.hero-window-still');
-  const title = scene.querySelector('.hero-title');
-  const actions = title.querySelector('.hero-actions');
+  const actions = scene.querySelector('.hero-actions');
   const aperture = scene.querySelector('.hero-window');
   const room = aperture.querySelector('.hero-window-room');
   const programsRoom = hero.nextElementSibling?.querySelector('.programs-room');
@@ -79,9 +78,9 @@ export function initHeroMotion(hero, observeReveals) {
       const entering = entry > 0;
       const frame = entering ? finalWindowFrame : displayedFrame;
       if (frame !== renderedFrame) {
-        const titleFade = clampProgress((frame - titleFadeStart) / 27);
-        title.style.opacity = 1 - ease(titleFade);
-        actions.inert = titleFade === 1;
+        const actionsFade = clampProgress((frame - actionsFadeStart) / 27);
+        actions.style.opacity = 1 - ease(actionsFade);
+        actions.inert = actionsFade === 1;
         renderedFrame = frame;
       }
       if (entry === renderedEntry) return;
@@ -160,11 +159,12 @@ export function initHeroMotion(hero, observeReveals) {
       seekRequest = 0;
       video.hidden = true;
       delete hero.dataset.heroScroll;
+      delete hero.dataset.heroStarted;
       delete hero.dataset.enteredRoom;
       hero.style.removeProperty('--hero-scroll-distance');
       camera.style.removeProperty('transform');
       camera.style.removeProperty('transform-origin');
-      title.style.removeProperty('opacity');
+      actions.style.removeProperty('opacity');
       actions.inert = false;
       room.style.removeProperty('height');
       roomTitle?.remove();
@@ -175,6 +175,7 @@ export function initHeroMotion(hero, observeReveals) {
 
     function updateScroll({ progress: nextProgress }) {
       scrollProgress = nextProgress;
+      hero.toggleAttribute('data-hero-started', scrollProgress > 0);
       progress = clampProgress(scrollProgress / videoEnd);
       renderWindow();
       scheduleSeek();

@@ -1,0 +1,100 @@
+<dialog class="story-dialog" id="story-dialog" aria-label="Видео" data-lenis-prevent>
+  <button class="story-close" type="button" aria-label="Закрыть видео" autofocus>
+    <img src="./src/assets/donate-dialog-flowbite-arrow-left-outline.svg" alt="" width="44" height="44" />
+  </button>
+  <video data-reveal controls playsinline preload="none"></video>
+  <p class="story-video-error" hidden>Не удалось загрузить видео.</p>
+</dialog>
+<dialog class="landing landing-dialog" id="action-dialog" aria-labelledby="dialog-title" data-lenis-prevent>
+  <video class="scene-image form-background-video" src="./fos-video.mp4" poster="./src/assets/donate-dialog-pop-up.webp" preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"></video>
+  <img class="scene-image" src="./src/assets/donate-dialog-pop-up1.webp" alt="" />
+  <div class="dialog-veil" aria-hidden="true"></div>
+  <a class="dialog-brand" data-reveal href="{{home}}#top" aria-label="Фонд ДОМ — начало страницы">
+    <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
+  </a>
+  <div class="dialog-caption" data-reveal data-donate-caption>
+    <strong>Один вклад — помощь<br />на долгие годы</strong>
+    <div><p>- Вы помогаете сегодня</p><p>- Ваш вклад работает годами</p></div>
+  </div>
+  <button class="dialog-poster" data-reveal type="button" data-video="donation" aria-label="Воспроизвести видео о фонде" aria-haspopup="dialog" aria-controls="story-dialog">
+    <img class="scene-image" src="./src/assets/donate-dialog-frame2136143244.webp" alt="" />
+    <span>
+      <img src="./src/assets/donate-dialog-play-arrow.svg" alt="" width="24" height="24" />
+    </span>
+  </button>
+  <div class="dialog-layout">
+    <button class="dialog-back" type="button" data-dialog-close aria-label="Закрыть окно">
+      <img src="./src/assets/donate-dialog-flowbite-arrow-left-outline.svg" alt="" width="44" height="44" />
+    </button>
+    <div data-reveal data-dialog-panel></div>
+  </div>
+</dialog>
+<template id="donate">
+  <form class="dialog-form" data-static-form>
+    <div class="dialog-form-top">
+      <h2 id="dialog-title">Помогать — это<br />создавать будущее</h2>
+      <div class="dialog-fields">
+        <input class="dialog-field" name="email" type="email" aria-label="Email" placeholder="Email" autocomplete="email" required />
+        <fieldset class="donation-frequency" aria-label="Регулярность пожертвования">
+          <label><input name="frequency" type="radio" value="once" checked />Разовое пожертвование</label>
+          <label><input name="frequency" type="radio" value="monthly" />Ежемесячная помощь</label>
+        </fieldset>
+        <div class="donation-amount">
+          <div><input class="dialog-field" name="amount" value="1000" type="number" min="1" inputmode="numeric" aria-label="Сумма в рублях" required /><span>₽</span></div>
+          <div class="amount-presets" role="group" aria-label="Предлагаемые суммы">
+            <button type="button" data-amount="500" aria-pressed="true">500</button>
+            <button type="button" data-amount="1000" aria-pressed="false">1000</button>
+            <button type="button" data-amount="5000" aria-pressed="false">5 000</button>
+            <button type="button" data-amount="10000" aria-pressed="false">10 000</button>
+            <button type="button" data-amount="" aria-pressed="false">Другое</button>
+          </div>
+        </div>
+        <div class="donation-impact">
+          <img src="./src/assets/donate-dialog-group.svg" alt="" width="28" height="28" />
+          <div><p>≈ 150 ₽/год</p><p class="body-copy">Столько может приносить ваш вклад<br />в помощь тем, кто в ней нуждается</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="dialog-form-bottom">
+      <div class="dialog-consents">
+        <label><input type="checkbox" name="privacy-consent" required />Даю согласие на обработку персональных данных</label>
+        <label><input type="checkbox" name="adult" required />Подтверждаю, что мне исполнилось 18 лет</label>
+      </div>
+      <div class="dialog-submit">
+        <button class="pill pill-accent" type="submit">Пожертвовать</button>
+        <div class="payment-icons">
+          <span>Безопасная оплата</span>
+          <img src="./src/assets/donate-dialog-group2.svg" alt="Mastercard" width="20" />
+          <img src="./src/assets/donate-dialog-cib-visa.svg" alt="Visa" width="37" />
+          <img src="./src/assets/donate-dialog-thesvg-mir.svg" alt="Мир" width="41" />
+          <img src="./src/assets/donate-dialog-group4.svg" alt="СБП" width="38" />
+        </div>
+        <p class="form-message" role="status" hidden>Оплата пока недоступна.</p>
+      </div>
+    </div>
+  </form>
+</template>
+<template id="request-help">
+  <form class="dialog-form" data-static-form>
+    <div class="dialog-form-top">
+      <div class="dialog-help-title">
+        <h2 id="dialog-title">Расскажите, чем<br />мы можем помочь</h2>
+        <p class="body-copy">Если вы оказались в трудной жизненной ситуации, расскажите нам о ней. Мы внимательно рассмотрим обращение и сообщим, сможем ли помочь</p>
+      </div>
+      <div class="dialog-fields">
+        <input class="dialog-field" type="text" name="name" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" required />
+        <input class="dialog-field" type="tel" name="phone" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" required />
+        <textarea class="dialog-field" name="message" placeholder="Какая помощь вам нужна?" aria-label="Какая помощь вам нужна?" required></textarea>
+      </div>
+    </div>
+    <div class="dialog-form-bottom">
+      <div class="dialog-consents">
+        <label><input type="checkbox" name="privacy-consent" required />Даю согласие на обработку персональных данных</label>
+      </div>
+      <div class="dialog-submit">
+        <button class="pill pill-accent" type="submit">Отправить обращение</button>
+        <p class="form-message" role="status" hidden>Отправка обращений пока недоступна.</p>
+      </div>
+    </div>
+  </form>
+</template>

@@ -1,0 +1,48 @@
+<audio id="background-music" src="./60655cdca47ed56e7802f58.mp3" preload="none"></audio>
+<header class="landing-header">
+  <nav class="landing-nav" data-reveal-group aria-label="Главная навигация">
+    <a class="pill pill-outline" data-reveal href="{{home}}#programs">Программы</a>
+    <a class="pill pill-outline" data-reveal href="{{home}}#foundation">О фонде</a>
+    <a class="pill pill-outline" data-reveal href="{{home}}#transparency">Отчетность</a>
+    <a class="pill pill-outline" data-reveal href="{{home}}#faq">Вопросы</a>
+  </nav>
+  <a class="landing-logo" data-reveal href="{{home}}#top" aria-label="Фонд ДОМ — начало страницы">
+    <picture>
+      <source media="(max-width: 1199px)" srcset="./src/assets/header-logo-compact.svg" width="130" height="32" />
+      <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
+    </picture>
+  </a>
+  <div class="landing-actions" data-reveal-group>
+    <button class="pill pill-sound" data-reveal type="button" aria-label="Фоновая музыка" aria-controls="background-music" aria-pressed="false">
+      <img class="sound-off" src="./src/assets/music-off.svg" alt="" width="24" height="18" />
+      <img class="sound-on" src="./src/assets/music.svg" alt="" width="24" height="18" />
+    </button>
+    <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
+    <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
+    <details class="landing-menu" data-lenis-prevent>
+      <summary data-reveal aria-label="Меню">
+        <img src="./src/assets/program-menu.svg" alt="" width="24" height="24" />
+      </summary>
+      <nav class="compact-menu" aria-label="Навигация по фонду">
+        <div class="compact-menu-links">
+          <a href="{{home}}#programs">Программы</a>
+          <a href="{{home}}#foundation">О фонде</a>
+          <a href="{{home}}#transparency">Отчетность</a>
+          <a href="{{home}}#faq">Вопросы</a>
+        </div>
+        <div class="compact-menu-contact">
+          <a href="mailto:info@dom-fund.ru">info@dom-fund.ru</a>
+          <div class="footer-social">
+            <img src="./src/assets/footer-icn-vk.svg" alt="ВКонтакте" width="44" height="44" />
+            <img src="./src/assets/footer-icn-inst.svg" alt="Instagram" width="44" height="44" />
+            <a href="https://t.me/dom_fund"><img src="./src/assets/footer-icn-telegram.svg" alt="Telegram" width="44" height="44" /></a>
+          </div>
+        </div>
+        <div class="compact-menu-actions">
+          <button class="pill pill-white" type="button" data-dialog="request-help">Нужна помощь</button>
+          <button class="pill pill-accent" type="button" data-dialog="donate">Помочь</button>
+        </div>
+      </nav>
+    </details>
+  </div>
+</header>

@@ -1,0 +1,153 @@
+.legal-page {
+  padding: 0 20px 20px;
+  background: #fff url("./assets/legal-background.webp") center / 100% 100% no-repeat;
+}
+
+.legal-heading {
+  display: grid;
+  grid-template-columns: 436px minmax(0, 1fr);
+  align-items: center;
+  padding: 200px 0 70px;
+}
+
+.legal-heading h1 {
+  color: white;
+  font: 600 44px / 0.8 var(--display);
+}
+
+.legal-heading a,
+.legal-contents a {
+  text-decoration: none;
+  font: 400 14px / 1.1 var(--body);
+  letter-spacing: 1px;
+}
+
+.legal-heading a {
+  justify-self: start;
+  color: #f0f6fd;
+}
+
+.legal-heading a:hover {
+  text-decoration: underline;
+}
+
+.legal-layout {
+  --anchor-offset: 96px;
+  display: grid;
+  grid-template-columns: 371px minmax(0, 1fr);
+  padding: 75px 20px;
+  border-radius: 6px;
+  background: #d9d9d9;
+  color: var(--ink);
+  font: 400 14px / 1.3 var(--body);
+  letter-spacing: 1px;
+}
+
+.legal-contents {
+  position: sticky;
+  top: var(--anchor-offset);
+  align-self: start;
+  max-height: calc(100dvh - var(--anchor-offset) - 16px);
+  overflow: auto;
+  padding: 16px 0;
+  border-radius: 6px;
+  background: white;
+}
+
+.legal-contents a {
+  display: block;
+  padding: 15px 16px;
+  color: #6f6055;
+}
+
+.legal-contents a:is(:hover, :focus-visible) {
+  background: #f3eeea;
+}
+
+.legal-contents a:focus-visible {
+  outline-offset: -3px;
+}
+
+.legal-contents a[aria-current] {
+  background: rgb(180 150 110 / 3%);
+  color: #00080d;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+
+.legal-text {
+  display: grid;
+  align-content: start;
+  gap: 32px;
+  padding: 0 50px;
+  overflow-wrap: anywhere;
+}
+
+.legal-text section {
+  scroll-margin-top: var(--anchor-offset);
+}
+
+.legal-text h2 {
+  font: 600 20px / 1.2 var(--display);
+  letter-spacing: normal;
+}
+
+.legal-text h2 + p {
+  margin-top: 16px;
+}
+
+.legal-layout-pending {
+  min-height: 40svh;
+}
+
+.legal-layout-pending p {
+  grid-column: 2;
+  padding-inline: 50px;
+}
+
+@media (max-width: 1199px) {
+  .legal-page {
+    padding: 0;
+  }
+
+  .legal-heading {
+    display: block;
+    padding: 150px 20px 32px;
+  }
+
+  .legal-heading h1 span {
+    display: block;
+  }
+
+  .legal-heading a,
+  .legal-contents {
+    display: none;
+  }
+
+  .legal-layout {
+    --anchor-offset: 84px;
+    display: block;
+    border-radius: 0;
+  }
+
+  .legal-text,
+  .legal-layout-pending p {
+    padding: 0;
+  }
+}
+
+@media (min-width: 600px) and (max-width: 1199px) {
+  .legal-text section:first-child {
+    max-width: 688px;
+  }
+}
+
+@media (max-width: 599px) {
+  .legal-heading h1 {
+    font-size: clamp(24px, 7.47vw, 28px);
+  }
+
+  .legal-text {
+    gap: 24px;
+  }
+}

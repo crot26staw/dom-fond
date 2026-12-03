@@ -69,7 +69,10 @@ export function createStaggeredReveal() {
 
   function showControl(event) {
     const target = event.target.closest('[data-reveal]');
-    if (target && (pending.has(target) || playing.has(target))) showImmediately(target);
+    // Keep a button under the pointer between pointerdown and click during its entrance.
+    if (target && (pending.has(target) || (playing.has(target) && event.target.matches(':focus-visible')))) {
+      showImmediately(target);
+    }
   }
   document.addEventListener('focusin', showControl);
 

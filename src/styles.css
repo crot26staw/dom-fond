@@ -222,6 +222,21 @@ body:has([data-landing]) {
   max-width: 100%;
 }
 
+.hero-copy {
+  display: grid;
+  justify-items: center;
+  gap: inherit;
+  width: 100%;
+}
+
+.hero[data-hero-scroll] .hero-copy {
+  transition: opacity 140ms ease-out;
+}
+
+.hero[data-hero-started] .hero-copy {
+  opacity: 0;
+}
+
 .hero-title img {
   width: 338.824px;
   max-width: 100%;
@@ -269,8 +284,7 @@ body:has([data-landing]) {
   pointer-events: none;
 }
 
-.landing-header :is(a, button, summary),
-.landing-menu .landing-nav {
+.landing-header :is(a, button, summary) {
   pointer-events: auto;
 }
 
@@ -370,12 +384,13 @@ body:has([data-landing]) {
   backdrop-filter: blur(6px);
 }
 
-.landing-header [aria-controls="background-music"][aria-pressed="true"] {
-  background: var(--accent);
+.pill-sound[aria-pressed="false"] .sound-on,
+.pill-sound[aria-pressed="true"] .sound-off {
+  display: none;
 }
 
 .landing-menu {
-  position: relative;
+  display: none;
 }
 
 .landing-menu summary {
@@ -383,7 +398,7 @@ body:has([data-landing]) {
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: 4px;
+  border-radius: 50%;
   background: rgb(255 255 255 / 20%);
   cursor: pointer;
 }
@@ -391,29 +406,6 @@ body:has([data-landing]) {
 .landing-menu summary::-webkit-details-marker {
   display: none;
 }
-
-.landing-menu .landing-nav {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  display: grid;
-  width: max-content;
-  max-height: calc(100dvh - 76px);
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 8px;
-  border-radius: 12px;
-  background: var(--ink);
-}
-
-.landing-nav :is([data-dialog], [aria-controls="background-music"]) {
-  display: none;
-}
-
-.landing-header > .landing-nav .pill:nth-child(1) { width: 120px; }
-.landing-header > .landing-nav .pill:nth-child(2) { width: 72px; }
-.landing-header > .landing-nav .pill:nth-child(3) { width: 141px; }
-.landing-header > .landing-nav .pill:nth-child(4) { width: 99px; }
 
 @media (max-width: 1199px) {
   .landing-header {
@@ -429,15 +421,28 @@ body:has([data-landing]) {
   .landing-logo img {
     width: 130px;
   }
-}
 
-@media (max-width: 1199px) {
+  .landing-header > .landing-nav {
+    display: none;
+  }
+
+  .landing-menu {
+    display: block;
+  }
+
   html:has(.landing-menu[open]) {
     overflow: hidden;
   }
 
   .landing-header:has(.landing-menu[open]) {
-    background: #24221f;
+    --menu-top: max(16px, env(safe-area-inset-top));
+    --menu-left: max(16px, env(safe-area-inset-left));
+    --menu-right: max(16px, env(safe-area-inset-right));
+    height: 100dvh;
+    box-sizing: border-box;
+    align-content: start;
+    padding: var(--menu-top) var(--menu-right) 0 var(--menu-left);
+    background: #211f1c url("./assets/menu-background.svg") center / 100% 100% no-repeat;
     pointer-events: auto;
   }
 
@@ -446,50 +451,55 @@ body:has([data-landing]) {
   }
 
   .landing-menu[open] summary img,
-  .landing-menu .landing-nav,
-  .landing-actions:has(.landing-menu[open]) > [data-dialog] {
+  .landing-actions:has(.landing-menu[open]) > button {
     display: none;
   }
 
   .landing-menu[open] .compact-menu {
-    position: fixed;
-    inset: 72px 0 0;
-    display: grid;
-    grid-template-rows: auto minmax(200px, 1fr);
+    position: absolute;
+    inset: calc(var(--menu-top) + 60px) 0 0;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, calc(25dvh - 128px), 75px) var(--menu-right) max(32px, env(safe-area-inset-bottom)) var(--menu-left);
     overflow-y: auto;
     overscroll-behavior: contain;
-    background: radial-gradient(ellipse at top left, #302c26, #201f1e);
-    color: white;
+    color: var(--white);
     pointer-events: auto;
+  }
+
+  .compact-menu > div {
+    flex: none;
   }
 
   .compact-menu-links {
     display: grid;
-    grid-template-columns: 136px 1fr;
-    row-gap: 38px;
-    padding: clamp(16px, 4.5dvh, 46px) 20px clamp(24px, 7.6dvh, 78px);
+    gap: 10px;
+    margin-bottom: 32px;
+    font: 400 28px / 1.2 "Wix Madefor Text", var(--body);
+    letter-spacing: -1px;
   }
 
-  .compact-menu .footer-nav {
-    margin: 0;
+  .compact-menu a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .compact-menu a:hover {
+    text-decoration: underline;
   }
 
   .compact-menu-contact {
-    grid-column: 1 / -1;
-  }
-
-  .compact-menu-contact a {
-    font-size: 24px;
-    line-height: 1.1;
-    letter-spacing: -0.7px;
+    display: grid;
+    justify-items: start;
+    gap: 24px;
+    margin-top: auto;
+    font: 400 18px / 1.2 var(--display);
   }
 
   .compact-menu-actions {
     display: grid;
-    place-content: center;
-    grid-template-columns: 197px;
     gap: 12px;
-    background: url("./assets/tablet-menu.webp") center / cover;
+    margin-top: clamp(24px, 6.16dvh, 50px);
   }
 }
 
@@ -515,28 +525,8 @@ body:has([data-landing]) {
     letter-spacing: min(5px, 1.25vw);
   }
 
-  .hero-actions {
-    width: 100%;
-    margin-top: 16px;
-  }
-
-  .landing-actions > :is(.pill-sound, [data-dialog="request-help"]) {
+  .landing-actions > [data-dialog="request-help"] {
     display: none;
-  }
-
-  .landing-actions:has(.landing-menu[open]) > .pill-sound {
-    display: inline-flex;
-  }
-
-  .landing-menu[open] .compact-menu {
-    inset-block-start: 76px;
-    grid-template-rows: minmax(max-content, min(342px, 42.12dvh)) minmax(160px, 1fr);
-  }
-
-  .compact-menu-links {
-    align-content: start;
-    row-gap: 38px;
-    padding: clamp(16px, 4dvh, 32px) 16px 32px;
   }
 }
 
@@ -554,6 +544,18 @@ body:has([data-landing]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     width: min(343px, 100%);
     margin-top: 0;
+  }
+}
+
+@media (max-width: 599px), (max-width: 1199px) and (max-height: 500px) and (orientation: landscape) and (pointer: coarse) {
+  .pill-sound {
+    position: fixed;
+    right: max(20px, env(safe-area-inset-right));
+    bottom: max(20px, env(safe-area-inset-bottom));
+  }
+
+  .hero-actions {
+    display: none;
   }
 }
 
@@ -2533,7 +2535,10 @@ body:has([data-landing]) {
 
 .donation[data-donation-scroll]::after {
   display: block;
+  /* The height drives the reveal. The padding keeps the open form in view afterwards. */
+  box-sizing: content-box;
   height: 110svh;
+  padding-block-end: 60svh;
   content: "";
 }
 
@@ -3067,6 +3072,17 @@ body:has([data-landing]) {
   display: grid;
   grid-template-columns: subgrid;
   align-items: center;
+}
+
+.footer-legal a {
+  justify-self: start;
+  color: inherit;
+  text-decoration: none;
+}
+
+.footer-legal a:is(:hover, :focus-visible) {
+  color: var(--white);
+  text-decoration: underline;
 }
 
 .studio-credit {

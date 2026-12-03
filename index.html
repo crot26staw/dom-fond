@@ -9,59 +9,7 @@
   </head>
   <body>
     <main class="landing" data-landing id="top">
-      <audio id="background-music" src="./60655cdca47ed56e7802f58.mp3" preload="none"></audio>
-      <header class="landing-header">
-        <a class="landing-logo" data-reveal href="#top" aria-label="Фонд ДОМ — начало страницы">
-          <picture>
-            <source media="(max-width: 1199px)" srcset="./src/assets/header-logo-compact.svg" width="130" height="32" />
-            <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
-          </picture>
-        </a>
-        <div class="landing-actions" data-reveal-group>
-          <button class="pill pill-sound" data-reveal type="button" aria-label="Фоновая музыка" aria-controls="background-music" aria-pressed="false">
-            <img src="./src/assets/music.svg" alt="" width="24" height="18" />
-          </button>
-          <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
-          <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
-          <details class="landing-menu" data-lenis-prevent>
-            <summary data-reveal aria-label="Меню">
-              <img src="./src/assets/program-menu.svg" alt="" width="24" height="24" />
-            </summary>
-            <nav class="landing-nav" data-reveal-group aria-label="Главная навигация">
-              <a class="pill pill-outline" data-reveal href="#programs">Программы</a>
-              <a class="pill pill-outline" data-reveal href="#foundation">Фонд</a>
-              <a class="pill pill-outline" data-reveal href="#transparency">Прозрачность</a>
-              <a class="pill pill-outline" data-reveal href="#faq">Вопросы</a>
-              <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
-              <button class="pill pill-outline" data-reveal type="button" aria-controls="background-music" aria-pressed="false">Фоновая музыка</button>
-            </nav>
-            <nav class="compact-menu" data-reveal-group aria-label="Навигация по фонду">
-              <div class="compact-menu-links">
-                <div class="footer-nav" data-reveal>
-                  <span>Фонд</span>
-                  <a href="#foundation">О нас</a>
-                  <a href="#endowment">Эндаумент</a>
-                  <a href="#programs">Программы</a>
-                </div>
-                <div class="footer-nav" data-reveal>
-                  <span>Помочь</span>
-                  <button type="button" data-dialog="donate">Пожертвовать</button>
-                  <button type="button" data-dialog="donate">Хочу помочь</button>
-                </div>
-                <div class="footer-nav compact-menu-contact" data-reveal>
-                  <span>Связь</span>
-                  <a href="mailto:info@dom-fund.ru">info@dom-fund.ru</a>
-                  <a href="https://t.me/dom_fund">Telegram @dom_fund</a>
-                </div>
-              </div>
-              <div class="compact-menu-actions">
-                <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
-                <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
-              </div>
-            </nav>
-          </details>
-        </div>
-      </header>
+      <!-- include:header -->
       <section class="hero" aria-labelledby="hero-title">
         <div class="hero-scene scene">
           <div class="hero-camera" data-reveal>
@@ -79,8 +27,10 @@
             <div class="room-view hero-window-room"></div>
           </div>
           <div class="hero-title">
-            <h1 data-reveal id="hero-title"><img src="./src/assets/tagline.svg" alt="Дом, который оберегает каждого" /></h1>
-            <p data-reveal>Благотворительный фонд «ДОМ»</p>
+            <div class="hero-copy">
+              <h1 data-reveal id="hero-title"><img src="./src/assets/tagline.svg" alt="Дом, который оберегает каждого" /></h1>
+              <p data-reveal>Благотворительный фонд «ДОМ»</p>
+            </div>
             <div class="hero-actions">
               <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
               <button class="pill pill-white" data-reveal type="button" data-dialog="request-help">Нужна помощь</button>
@@ -521,155 +471,8 @@
         </div>
       </section>
     </main>
-    <footer class="landing landing-footer scene" aria-label="Контакты и реквизиты фонда">
-      <img class="scene-image footer-backdrop" loading="lazy" src="./src/assets/footer-component1.webp" alt="" />
-      <div class="footer-grid">
-        <div class="footer-brand" data-reveal>
-          <a class="footer-logo" href="#top" aria-label="Фонд ДОМ — начало страницы">
-            <span class="footer-window" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-            <img class="footer-logo-right" src="./src/assets/footer-vector.svg" alt="" />
-            <img class="footer-logo-left" src="./src/assets/footer-vector1.svg" alt="" />
-            <img class="footer-wordmark" src="./src/assets/footer-vector2.svg" alt="" />
-          </a>
-          <p>Общественно полезный Благотвориетльгный фонд "Добровольно общество меценатов"</p>
-        </div>
-        <nav class="footer-nav" data-reveal aria-label="О фонде">
-          <span>Фонд</span>
-          <a href="#foundation">О нас</a>
-          <a href="#endowment">Эндаумент</a>
-          <a href="#programs">Программы</a>
-        </nav>
-        <div class="footer-nav" data-reveal>
-          <span>Помочь</span>
-          <button type="button" data-dialog="donate">Пожертвовать</button>
-          <button type="button" data-dialog="donate">Хочу помочь</button>
-        </div>
-        <address class="footer-nav" data-reveal>
-          <span>Связь</span>
-          <a href="mailto:info@dom-fund.ru">info@dom-fund.ru</a>
-          <a href="https://t.me/dom_fund">Telegram @dom_fund</a>
-          <p>344064, Ростовская область, г. Ростов-на-Дону, ул. Немировича-Данченко, д. 76/1 кв.9</p>
-        </address>
-        <div class="footer-actions">
-          <button class="pill pill-accent" data-reveal type="button" data-dialog="donate">Помочь</button>
-          <div class="footer-social" data-reveal>
-            <img src="./src/assets/footer-icn-vk.svg" alt="ВКонтакте" width="44" height="44" />
-            <img src="./src/assets/footer-icn-inst.svg" alt="Instagram" width="44" height="44" />
-            <a href="https://t.me/dom_fund"><img src="./src/assets/footer-icn-telegram.svg" alt="Telegram" width="44" height="44" /></a>
-          </div>
-        </div>
-        <div class="footer-bank" data-reveal><p>Банк ВТБ (ПАО)<br />Расчетный счет 40701810500810018543</p></div>
-        <div class="footer-correspondent" data-reveal><p>БИК 044525411<br />Корреспондентский счет 30101810145250000411</p></div>
-        <div class="footer-company" data-reveal><p>ИНН/КПП 6165245807/616501001<br />ОГРН 1266100012463</p></div>
-        <div class="footer-legal" data-reveal>
-          <span>Политика обработки персональных данных</span>
-          <span>Договор оферты</span>
-          <span>Пользовательское соглашение</span>
-          <span>Политика конфиденциальности</span>
-          <span class="studio-credit" role="img" aria-label="Разработано в alta"></span>
-        </div>
-      </div>
-    </footer>
-    <dialog class="story-dialog" id="story-dialog" aria-label="Видео" data-lenis-prevent>
-      <button class="story-close" type="button" aria-label="Закрыть видео" autofocus>
-        <img src="./src/assets/donate-dialog-flowbite-arrow-left-outline.svg" alt="" width="44" height="44" />
-      </button>
-      <video data-reveal controls playsinline preload="none"></video>
-      <p class="story-video-error" hidden>Не удалось загрузить видео.</p>
-    </dialog>
-    <dialog class="landing landing-dialog" id="action-dialog" aria-labelledby="dialog-title" data-lenis-prevent>
-      <video class="scene-image form-background-video" src="./fos-video.mp4" poster="./src/assets/donate-dialog-pop-up.webp" preload="none" muted loop playsinline aria-hidden="true" tabindex="-1"></video>
-      <img class="scene-image" src="./src/assets/donate-dialog-pop-up1.webp" alt="" />
-      <div class="dialog-veil" aria-hidden="true"></div>
-      <a class="dialog-brand" data-reveal href="#top" aria-label="Фонд ДОМ — начало страницы">
-        <img src="./src/assets/header-logo.svg" alt="" width="178" height="44" />
-      </a>
-      <div class="dialog-caption" data-reveal data-donate-caption>
-        <strong>Один вклад — помощь<br />на долгие годы</strong>
-        <div><p>- Вы помогаете сегодня</p><p>- Ваш вклад работает годами</p></div>
-      </div>
-      <button class="dialog-poster" data-reveal type="button" data-video="donation" aria-label="Воспроизвести видео о фонде" aria-haspopup="dialog" aria-controls="story-dialog">
-        <img class="scene-image" src="./src/assets/donate-dialog-frame2136143244.webp" alt="" />
-        <span>
-          <img src="./src/assets/donate-dialog-play-arrow.svg" alt="" width="24" height="24" />
-        </span>
-      </button>
-      <div class="dialog-layout">
-        <button class="dialog-back" type="button" data-dialog-close aria-label="Закрыть окно">
-          <img src="./src/assets/donate-dialog-flowbite-arrow-left-outline.svg" alt="" width="44" height="44" />
-        </button>
-        <div data-reveal data-dialog-panel></div>
-      </div>
-    </dialog>
-    <template id="donate">
-      <form class="dialog-form" data-static-form>
-        <div class="dialog-form-top">
-          <h2 id="dialog-title">Помогать — это<br />создавать будущее</h2>
-          <div class="dialog-fields">
-            <input class="dialog-field" name="email" type="email" aria-label="Email" placeholder="Email" autocomplete="email" required />
-            <fieldset class="donation-frequency" aria-label="Регулярность пожертвования">
-              <label><input name="frequency" type="radio" value="once" checked />Разовое пожертвование</label>
-              <label><input name="frequency" type="radio" value="monthly" />Ежемесячная помощь</label>
-            </fieldset>
-            <div class="donation-amount">
-              <div><input class="dialog-field" name="amount" value="1000" type="number" min="1" inputmode="numeric" aria-label="Сумма в рублях" required /><span>₽</span></div>
-              <div class="amount-presets" role="group" aria-label="Предлагаемые суммы">
-                <button type="button" data-amount="500" aria-pressed="true">500</button>
-                <button type="button" data-amount="1000" aria-pressed="false">1000</button>
-                <button type="button" data-amount="5000" aria-pressed="false">5 000</button>
-                <button type="button" data-amount="10000" aria-pressed="false">10 000</button>
-                <button type="button" data-amount="" aria-pressed="false">Другое</button>
-              </div>
-            </div>
-            <div class="donation-impact">
-              <img src="./src/assets/donate-dialog-group.svg" alt="" width="28" height="28" />
-              <div><p>≈ 150 ₽/год</p><p class="body-copy">Столько может приносить ваш вклад<br />в помощь тем, кто в ней нуждается</p></div>
-            </div>
-          </div>
-        </div>
-        <div class="dialog-form-bottom">
-          <div class="dialog-consents">
-            <label><input type="checkbox" name="privacy-consent" required />Даю согласие на обработку персональных данных</label>
-            <label><input type="checkbox" name="adult" required />Подтверждаю, что мне исполнилось 18 лет</label>
-          </div>
-          <div class="dialog-submit">
-            <button class="pill pill-accent" type="submit">Пожертвовать</button>
-            <div class="payment-icons">
-              <span>Безопасная оплата</span>
-              <img src="./src/assets/donate-dialog-group2.svg" alt="Mastercard" width="20" />
-              <img src="./src/assets/donate-dialog-cib-visa.svg" alt="Visa" width="37" />
-              <img src="./src/assets/donate-dialog-thesvg-mir.svg" alt="Мир" width="41" />
-              <img src="./src/assets/donate-dialog-group4.svg" alt="СБП" width="38" />
-            </div>
-            <p class="form-message" role="status" hidden>Оплата пока недоступна.</p>
-          </div>
-        </div>
-      </form>
-    </template>
-    <template id="request-help">
-      <form class="dialog-form" data-static-form>
-        <div class="dialog-form-top">
-          <div class="dialog-help-title">
-            <h2 id="dialog-title">Расскажите, чем<br />мы можем помочь</h2>
-            <p class="body-copy">Если вы оказались в трудной жизненной ситуации, расскажите нам о ней. Мы внимательно рассмотрим обращение и сообщим, сможем ли помочь</p>
-          </div>
-          <div class="dialog-fields">
-            <input class="dialog-field" type="text" name="name" placeholder="Ваше имя" aria-label="Ваше имя" autocomplete="name" required />
-            <input class="dialog-field" type="tel" name="phone" placeholder="Телефон" aria-label="Телефон" autocomplete="tel" required />
-            <textarea class="dialog-field" name="message" placeholder="Какая помощь вам нужна?" aria-label="Какая помощь вам нужна?" required></textarea>
-          </div>
-        </div>
-        <div class="dialog-form-bottom">
-          <div class="dialog-consents">
-            <label><input type="checkbox" name="privacy-consent" required />Даю согласие на обработку персональных данных</label>
-          </div>
-          <div class="dialog-submit">
-            <button class="pill pill-accent" type="submit">Отправить обращение</button>
-            <p class="form-message" role="status" hidden>Отправка обращений пока недоступна.</p>
-          </div>
-        </div>
-      </form>
-    </template>
+    <!-- include:footer -->
+    <!-- include:dialogs -->
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>
