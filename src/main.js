@@ -378,13 +378,9 @@ function initNumbers(section) {
   if (!section) return;
 
   const scene = section.querySelector('.numbers-scene');
-  const house = section.querySelector('.numbers-house');
   const viewport = section.querySelector('.number-cards-viewport');
   const track = section.querySelector('.number-cards');
   const cards = [...track.children];
-  const nextSection = section.nextElementSibling;
-  const capital = nextSection?.matches('.capital') ? nextSection : null;
-  const addHandoff = prepareSceneHandoff(section, scene, [house, track], capital);
 
   gsap.matchMedia().add({
     motion: '(prefers-reduced-motion: no-preference)',
@@ -397,24 +393,41 @@ function initNumbers(section) {
 
     section.dataset.numbersScroll = '';
     if (compact) {
-      const travel = () => Math.max(0, track.offsetWidth - viewport.clientWidth);
+      let travel, holdDistance, scrollDistance, stops;
+
       function measureTravel() {
-        section.style.setProperty('--numbers-scroll-distance', `${travel()}px`);
+        travel = Math.max(0, track.offsetWidth - viewport.clientWidth);
+        holdDistance = Math.round(scene.clientHeight * 0.4);
+        const firstLeft = track.firstElementChild?.offsetLeft ?? 0;
+        stops = [...new Set(cards.map(card => Math.min(travel, card.offsetLeft - firstLeft)))];
+        scrollDistance = travel ? travel + stops.length * holdDistance : 0;
+        section.style.setProperty('--numbers-scroll-distance', `${scrollDistance}px`);
       }
+
+      function railProgress(progress) {
+        if (!travel) return 0;
+        let offset = progress * scrollDistance;
+        // Consume a short stretch of vertical scroll at each card, including the last.
+        for (const stop of stops) {
+          if (offset <= stop) break;
+          offset = Math.max(stop, offset - holdDistance);
+        }
+        return offset / travel;
+      }
+
       viewport.scrollLeft = 0;
       measureTravel();
-      const slide = gsap.fromTo(track, { x: 0 }, { x: () => -travel(), ease: 'none' });
-      const railTrigger = ScrollTrigger.create({
+      const slide = gsap.fromTo(track, { x: 0 }, { x: () => -travel, ease: railProgress });
+      ScrollTrigger.create({
         scroller: pageScroller,
         trigger: section,
         start: 'top top',
-        end: () => `+=${travel()}`,
+        end: () => `+=${scrollDistance}`,
         animation: slide,
         scrub: true,
         invalidateOnRefresh: true,
         onRefreshInit: measureTravel,
       });
-      addHandoff?.(railTrigger);
       return () => {
         delete section.dataset.numbersScroll;
         section.style.removeProperty('--numbers-scroll-distance');
@@ -445,7 +458,7 @@ function initNumbers(section) {
       }, { x: 0, y: 0, '--numbers-deck-follow': 0 }, start);
     });
 
-    const riseTrigger = ScrollTrigger.create({
+    ScrollTrigger.create({
       scroller: pageScroller,
       trigger: section,
       start: 'top top',
@@ -454,7 +467,6 @@ function initNumbers(section) {
       scrub: true,
       invalidateOnRefresh: true,
     });
-    addHandoff?.(riseTrigger);
 
     return () => {
       delete section.dataset.numbersScroll;

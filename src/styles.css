@@ -1664,13 +1664,11 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   height: var(--scene-viewport-height);
 }
 
-.about + .numbers,
-.numbers + .capital {
+.about + .numbers {
   margin-block-start: calc(0px - var(--scene-exit-gap, 0px));
 }
 
-.about[data-about-scroll] + .numbers .numbers-scene,
-.numbers[data-numbers-scroll] + .capital {
+.about[data-about-scroll] + .numbers .numbers-scene {
   translate: 0 calc(var(--scene-exit-gap, 0px) * var(--scene-exit-offset, 1));
 }
 
@@ -2827,69 +2825,72 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   .donation-form .dialog-field {
     font-size: 16px;
   }
-
-  .donation-form .payment-icons {
-    gap: 8px;
-    font-size: clamp(11px, 3.73vw, 14px);
-    letter-spacing: 0.5px;
-  }
-
-  .donation-form .payment-icons img {
-    width: auto;
-    max-width: min(26px, 7vw);
-    height: 12px;
-    object-fit: contain;
-  }
 }
 
 
 .social {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 75px;
+  min-height: 520px;
+  padding: 100px 49px;
+  border: 1px solid var(--ink);
   color: var(--white);
-  background: #271d13;
-}
-
-.social > .scene-image {
-  filter: brightness(60%);
+  background: #141d23 url("./assets/footer-component1.webp") center / cover no-repeat;
+  background-blend-mode: luminosity;
+  -webkit-font-smoothing: antialiased;
 }
 
 .social > .section-title {
-  position: absolute;
-  top: 119px;
-  left: 50%;
-  translate: -50% 0;
   justify-items: center;
-  width: 700px;
+  width: min(700px, 100%);
   text-align: center;
 }
 
 .social .body-copy {
-  width: 487px;
+  width: min(487px, 100%);
   color: rgb(255 255 255 / 70%);
 }
 
 .social-list {
-  position: absolute;
-  inset: 590px 49px auto;
   display: flex;
-  gap: 16px;
+  align-items: center;
+  width: 100%;
+  gap: 56Px;
   padding: 0;
   margin: 0;
   list-style: none;
 }
 
 .social-list li {
-  display: flex;
   flex: 1;
+}
+
+.social-list a {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   padding: 16px 0;
   border-top: 1px solid rgb(255 255 255 / 30%);
+  color: var(--white);
+  text-decoration: none;
+  -webkit-tap-highlight-color: rgb(255 255 255 / 12%);
 }
 
-.social-list li > div {
+.social-list a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.social-list a > div {
   display: grid;
   gap: 4px;
   width: 78px;
+}
+
+.social-list li:not(:first-child) a > div {
+  justify-items: center;
 }
 
 .social-list img {
@@ -3607,16 +3608,13 @@ textarea.dialog-field {
     padding: 24px;
   }
 
-  .social > .section-title {
-    width: min(700px, 100% - 40px);
+  .social {
+    min-height: 522px;
+    padding: 119px 19px;
   }
 
-  .social .body-copy {
-    width: min(487px, 100%);
-  }
-
-  .social-list {
-    inset-inline: 20px;
+  .social-list li:not(:first-child) img {
+    width: 52px;
   }
 
   .landing-footer {
@@ -3809,40 +3807,14 @@ textarea.dialog-field {
   }
 
   .social {
-    display: grid;
-    justify-items: center;
-    height: auto;
-    gap: 50px;
-    padding: 100px 16px;
-  }
-
-  .social > .section-title,
-  .social-list {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    translate: none;
+    min-height: 0;
+    gap: 32px;
+    padding: 100px 15px;
   }
 
   .social-list {
     flex-direction: column;
-    gap: 0;
-  }
-
-  .social > .scene-image {
-    filter: brightness(80%);
-  }
-
-  .social .body-copy {
-    width: 100%;
-  }
-
-  .social h2 br {
-    display: none;
-  }
-
-  .social-list li:not(:first-child) img {
-    width: 52px;
+    align-items: stretch;
   }
 
   .footer-grid {
@@ -3887,6 +3859,22 @@ textarea.dialog-field {
   .dialog-help-title { justify-items: center; text-align: center; }
   .dialog-form .dialog-field { font-size: 16px; }
   .dialog-form .payment-icons { flex-wrap: wrap; }
+
+  .donation-form .payment-icons {
+    gap: clamp(8px, 3vw, 12px);
+    font-size: 13px;
+    letter-spacing: -0.5px;
+  }
+
+  .donation-form .payment-icons img {
+    width: auto;
+    height: 16px;
+  }
+
+  .donation-form .payment-icons img:first-of-type {
+    height: 13px;
+  }
+
   .donation-frequency label { padding-inline: 16px; }
   .amount-presets button { padding-inline: 25px; }
 }

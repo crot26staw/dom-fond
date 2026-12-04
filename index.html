@@ -436,16 +436,39 @@
           </div>
         </div>
       </section>
-      <section class="social scene" aria-labelledby="social-title">
-        <img class="scene-image" loading="lazy" src="./src/assets/social-media.webp" alt="" />
+      <section class="social" id="social" aria-labelledby="social-title">
         <div class="section-title">
-          <h2 data-reveal id="social-title">Добрые истории заслуживают<br /> того, чтобы о них узнали</h2>
+          <h2 data-reveal id="social-title">Добрые истории заслуживают того, чтобы о них узнали</h2>
           <p class="body-copy" data-reveal>Подписывайтесь на&nbsp;наши социальные сети, следите за&nbsp;жизнью фонда и&nbsp;рассказывайте о&nbsp;нас тем, кто рядом.</p>
         </div>
         <ul class="social-list">
-          <li data-reveal><div><strong>Vkontakte</strong><span>@domfond</span></div><img src="./src/assets/social-icn-vk.svg" alt="" width="56" height="56" /></li>
-          <li data-reveal><div><strong>Instagram</strong><span>@domfond</span></div><img src="./src/assets/social-icn-inst.svg" alt="" width="56" height="56" /></li>
-          <li data-reveal><div><strong>Telegram</strong><span>@domfond</span></div><img src="./src/assets/social-icn-telegram.svg" alt="" width="56" height="56" /></li>
+          <li data-reveal>
+            <a href="https://vk.com/">
+              <div><strong>Vkontakte</strong><span>@domfond</span></div>
+              <picture>
+                <source media="(max-width: 1199px)" srcset="./src/assets/social-icn-vk-compact.svg" />
+                <img src="./src/assets/social-icn-vk.svg" alt="" width="56" height="56" />
+              </picture>
+            </a>
+          </li>
+          <li data-reveal>
+            <a href="https://www.instagram.com/">
+              <div><strong>Instagram</strong><span>@domfond</span></div>
+              <picture>
+                <source media="(max-width: 1199px)" srcset="./src/assets/social-icn-inst-compact.svg" width="52" height="52" />
+                <img src="./src/assets/social-icn-inst.svg" alt="" width="56" height="56" />
+              </picture>
+            </a>
+          </li>
+          <li data-reveal>
+            <a href="https://t.me/dom_fund">
+              <div><strong>Telegram</strong><span>@dom_fund</span></div>
+              <picture>
+                <source media="(max-width: 1199px)" srcset="./src/assets/social-icn-telegram-compact.svg" width="52" height="52" />
+                <img src="./src/assets/social-icn-telegram.svg" alt="" width="56" height="56" />
+              </picture>
+            </a>
+          </li>
         </ul>
       </section>
       <section class="faq light-section" id="faq" aria-labelledby="faq-title">
