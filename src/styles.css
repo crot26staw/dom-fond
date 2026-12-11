@@ -1,3 +1,5 @@
+@import './cookie-notice.css';
+
 @font-face {
   font-family: 'Wix Madefor Text';
   font-style: normal;
@@ -76,6 +78,45 @@
   font-display: swap;
   src: url("./assets/fonts/oranienbaum-latin.woff2") format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* Original hero letterforms, with full Cyrillic and Latin faces for new copy. */
+@font-face {
+  font-family: 'Dom Title';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/dom-title.woff2") format('woff2');
+}
+
+@font-face {
+  font-family: Oswald;
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./assets/fonts/oswald-bold.woff2") format('woff2');
+  ascent-override: 91.2%;
+  descent-override: 8.8%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Dom Brush';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/dom-brush.woff2") format('woff2');
+}
+
+@font-face {
+  font-family: 'Comforter Brush';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/comforter-brush.woff2") format('woff2');
+  ascent-override: 91.2%;
+  descent-override: 8.8%;
+  line-gap-override: 0%;
 }
 
 body:has([data-landing]) {
@@ -278,7 +319,29 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   max-width: 100%;
 }
 
+.hero-title .hero-text-heading {
+  width: 5.34em;
+  padding-block: 0.394em 0.081em;
+  /* Optical centering of the original three lines of lettering. */
+  padding-inline-start: 0.11em;
+  text-indent: -0.11em;
+  -webkit-font-smoothing: antialiased;
+  font: 700 min(64px, 18.7cqi) / 0.796875 'Dom Title', Oswald, var(--display);
+  overflow-wrap: anywhere;
+}
+
+.hero-text-heading .title-accent {
+  font-size: 1.46875em;
+}
+
+:where(.landing, .landing-dialog) .title-accent {
+  font-family: 'Dom Brush', 'Comforter Brush', cursive;
+  font-weight: 400;
+  line-height: 0;
+}
+
 .hero-copy {
+  container-type: inline-size;
   display: grid;
   justify-items: center;
   gap: inherit;
@@ -575,6 +638,10 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
     gap: 16px;
   }
 
+  .hero-title .hero-text-heading {
+    font-size: min(64.8px, 18.7cqi, 8.6svh);
+  }
+
   .hero-title img {
     width: min(100%, 343px, 46svh);
   }
@@ -594,6 +661,10 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   .hero-title {
     top: max(70px, 18svh);
     gap: 12px;
+  }
+
+  .hero-title .hero-text-heading {
+    font-size: min(45px, 18.7cqi, 10.8svh);
   }
 
   .hero-title img {
@@ -636,7 +707,6 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   position: absolute;
   inset: 0;
   background:
-    url("./assets/grain.png"),
     url("./assets/programs-room-vignette.webp") center / cover,
     url("./assets/programs-room.webp") center / cover;
   pointer-events: none;
@@ -1097,7 +1167,7 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   object-view-box: inset(12% 8%);
   border-radius: 4px;
   object-fit: cover;
-  opacity: 0.64;
+  opacity: 0.3;
 }
 
 .stories-gallery > :nth-child(2),
@@ -1109,11 +1179,6 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
 .stories-gallery > :nth-child(2) img,
 .stories-gallery-row:nth-child(2) img {
   width: calc(var(--gallery-photo-width) * 0.9);
-}
-
-.stories-gallery .story-photo-soft,
-.stories-gallery-row .story-photo-soft {
-  opacity: 0.3;
 }
 
 .stories-gallery-motion::after {
@@ -1321,7 +1386,6 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   .stories-gallery img,
   .stories-gallery-row img {
     height: 90px;
-    opacity: 0.3;
   }
 
   .stories-title h2 {
@@ -1759,6 +1823,26 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   font-size: var(--numbers-caption-size);
 }
 
+/* A longer set of figures uses the horizontal rail on wide screens as well. */
+@media (min-width: 1200px) {
+  .numbers[data-numbers-rail] .number-cards-viewport {
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+  }
+
+  .numbers[data-numbers-rail][data-numbers-scroll] .number-cards-viewport {
+    overflow-x: hidden;
+  }
+
+  .numbers[data-numbers-rail] .number-cards {
+    left: 0;
+    translate: none;
+    min-width: 100%;
+    justify-content: center;
+    padding-inline: 36px;
+  }
+}
+
 @media (max-width: 1199px) {
   .numbers-scene {
     --numbers-rail-inset: 20px;
@@ -2000,6 +2084,13 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   list-style: none;
 }
 
+@media (min-width: 600px) {
+  .transparency-cards:has(> li:nth-child(4)) {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
 .transparency-cards li {
   display: flex;
   flex: 1;
@@ -2052,6 +2143,11 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   margin-inline: calc(0px - var(--documents-gutter));
   margin-bottom: -1px;
   cursor: pointer;
+}
+
+a.document-row {
+  color: inherit;
+  text-decoration: none;
 }
 
 .document-row h4 {
@@ -2272,9 +2368,20 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
 .bread-picture::after {
   position: absolute;
   inset: 0;
-  background: var(--bread-second-shade, none) center / cover, url("./assets/bread-img1.webp") center / cover no-repeat;
+  background: var(--bread-second-shade, none) center / cover, var(--bread-second-image, url("./assets/bread-img1.webp")) center / cover no-repeat;
   clip-path: inset(calc(100% * (1 - var(--bread-progress))) 0 0);
   content: "";
+}
+
+@supports (background-image: image-set(url("") type("image/webp"))) {
+  .bread-card::before,
+  .bread-picture {
+    background-image: var(--bread-image-modern, var(--bread-image));
+  }
+
+  .bread-picture::after {
+    background-image: var(--bread-second-shade, none), var(--bread-second-image-modern, var(--bread-second-image, url("./assets/bread-img1.webp")));
+  }
 }
 
 .bread-content {
@@ -2560,7 +2667,8 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   border-radius: 12px;
 }
 
-.donation-poster > img {
+.donation-poster > img,
+.donation-poster > picture > img {
   position: absolute;
   top: -5.6%;
   left: -2.16%;
@@ -3117,7 +3225,7 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
   display: grid;
   align-content: start;
   justify-items: end;
-  gap: 69px;
+  gap: 32px;
 }
 
 .footer-actions .pill {
@@ -3130,6 +3238,22 @@ body:has([data-landing]) a:is([x-apple-data-detectors], [href^="x-apple-data-det
 .footer-social {
   display: flex;
   gap: 12px;
+}
+
+.footer-social-block {
+  display: grid;
+  justify-items: end;
+  gap: 13px;
+}
+
+.footer-instagram-note {
+  max-width: 268px;
+  color: rgb(255 255 255 / 40%);
+  font: 400 11px / 1 "Wix Madefor Text", var(--body);
+  letter-spacing: 0.2px;
+  text-align: right;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
 }
 
 .footer-social img,
@@ -3631,6 +3755,7 @@ textarea.dialog-field {
 
   .footer-brand { grid-area: 1 / 1 / 2 / 3; }
   .footer-actions { grid-area: 1 / 3; gap: 24px; }
+  .footer-instagram-note { max-width: none; text-align: left; white-space: normal; }
   .footer-nav { margin-block: 32px; }
   .footer-grid address { grid-area: 2 / 1; max-width: 225px; }
   .footer-grid .footer-nav:nth-child(2) { grid-area: 2 / 2; }
@@ -3724,10 +3849,14 @@ textarea.dialog-field {
 
   .footer-actions {
     grid-area: 1 / 2 / 2 / 4;
-    display: flex;
-    align-items: start;
-    gap: 10px;
+    grid-template-columns: minmax(0, 196px) auto;
+    justify-content: start;
+    justify-items: start;
+    gap: 16px 10px;
   }
+
+  .footer-social-block { display: contents; }
+  .footer-instagram-note { grid-column: 1 / -1; max-width: 362px; }
 
   .footer-actions .pill {
     width: min(196px, 100%);
@@ -3828,7 +3957,7 @@ textarea.dialog-field {
   .footer-logo { scale: 0.846; transform-origin: left top; }
   .footer-actions { display: contents; }
   .footer-actions .pill { grid-area: 1 / 2; place-self: start end; width: min(135px, 100%); }
-  .footer-social { grid-area: 2 / 1 / 3 / -1; }
+  .footer-social-block { grid-area: 2 / 1 / 3 / -1; justify-items: start; gap: 12px; }
   .footer-grid .footer-nav { margin: 0; }
   .footer-grid address { grid-area: 3 / 1 / 4 / -1; }
   .footer-grid .footer-nav:nth-child(2) { grid-area: 4 / 1; }

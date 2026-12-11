@@ -119,7 +119,7 @@ export function initProgramsGallery(gallery, observeReveals) {
         ready: false,
       };
     });
-    const bendCards = cards.every(card => card.context);
+    const bendCards = cards.every(card => card.context && card.image);
 
     gallery.scrollLeft = 0;
     section.setAttribute('data-programs-scroll', '');
@@ -298,7 +298,7 @@ export function initProgramsGallery(gallery, observeReveals) {
 
     measure();
     const listeners = new AbortController();
-    cards.forEach((card) => card.image.addEventListener('load', () => {
+    cards.forEach((card) => card.image?.addEventListener('load', () => {
       card.ready = false;
       render();
     }, { signal: listeners.signal }));

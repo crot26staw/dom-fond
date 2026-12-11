@@ -3,6 +3,7 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { createStaggeredReveal } from './staggered-reveal.js';
+import { initCookieNotice } from './cookie-notice.js';
 import storyVideoUrl from './assets/stories-video.mp4?url';
 
 export const landing = document.querySelector('[data-landing]');
@@ -204,6 +205,7 @@ function initFormBackgroundVideos() {
 }
 
 initBackgroundMusic(landing);
+if (landing) initCookieNotice();
 initFormBackgroundVideos();
 observeReveals(document.querySelector('.landing-footer'));
 observeReveals(dialog);
@@ -243,7 +245,10 @@ function openVideo(event) {
   const trigger = event.target.closest('[data-story-play], [data-project-video], [data-video]');
   if (!trigger || videoDialog.open) return;
 
-  const { title, source } = videos[trigger.dataset.video ?? trigger.dataset.projectVideo ?? 'story'];
+  const preset = videos[trigger.dataset.video ?? trigger.dataset.projectVideo ?? 'story'];
+  const title = trigger.dataset.videoTitle || preset?.title || 'Видео';
+  const source = trigger.dataset.videoSrc ?? preset?.source;
+  if (!source) return;
   videoTrigger = trigger;
   videoDialog.setAttribute('aria-label', title);
   player.setAttribute('aria-label', title);

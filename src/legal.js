@@ -6,7 +6,7 @@ observeReveals(landing);
 const contents = document.querySelector('.legal-contents');
 if (contents) {
   const links = [...contents.querySelectorAll('a')];
-  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  const sections = links.map(link => document.getElementById(decodeURIComponent(link.hash.slice(1))));
   const desktop = window.matchMedia('(min-width: 1200px)');
 
   function syncCurrentSection() {

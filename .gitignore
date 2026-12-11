@@ -1,4 +1,11 @@
 node_modules/
 dist/
 .DS_Store
+.env
+.env.*
+!.env.example
+*.sql
+*.sql.*
+/wordpress/theme/dom-fond/build/
+/wordpress/transfer/
 

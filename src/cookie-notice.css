@@ -1,0 +1,202 @@
+.landing.cookie-notice {
+  --cookie-inset: 20px;
+  position: fixed;
+  z-index: 4;
+  left: 50%;
+  bottom: max(var(--cookie-inset), env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: max-content;
+  max-width: calc(100% - 2 * var(--cookie-inset));
+  max-height: calc(100dvh - var(--cookie-inset) - max(var(--cookie-inset), env(safe-area-inset-bottom)));
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 8px 8px 8px 24px;
+  border-radius: 999px;
+  background: var(--white);
+  color: #000;
+  font: 600 14px / 1.1 var(--body);
+  letter-spacing: 0.5px;
+}
+
+.cookie-notice[hidden],
+.cookie-notice [hidden],
+body:has(.hero-intro[data-intro-active], .landing-menu[open]) .cookie-notice {
+  display: none;
+}
+
+.cookie-notice .cookie-link {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-decoration: underline;
+  text-underline-position: from-font;
+  cursor: pointer;
+}
+
+.cookie-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.cookie-notice .cookie-settings-button {
+  width: 44px;
+  padding: 0;
+  background: rgb(111 96 85 / 10%) url('./assets/cookie-settings.svg') center / 24px no-repeat;
+}
+
+.cookie-notice .cookie-settings-button:hover {
+  background-color: rgb(111 96 85 / 18%);
+}
+
+.landing.cookie-notice:has(#cookie-settings:not([hidden])) {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 396px;
+  padding: 16px;
+  border-radius: 24px;
+  text-align: center;
+}
+
+.cookie-notice #cookie-settings:not([hidden]) {
+  display: grid;
+  gap: 16px;
+  margin-top: 8px;
+}
+
+.cookie-notice .cookie-intro,
+.cookie-category p {
+  font: 400 13px / normal 'Wix Madefor Text', sans-serif;
+  letter-spacing: -0.5px;
+}
+
+.cookie-notice .cookie-intro {
+  justify-self: center;
+  max-width: 292px;
+}
+
+.cookie-categories {
+  display: grid;
+  gap: 12px;
+  text-align: left;
+}
+
+.cookie-category {
+  position: relative;
+}
+
+.cookie-category summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-right: 48px;
+  color: #00080d;
+  list-style: none;
+  cursor: pointer;
+}
+
+.cookie-category summary::-webkit-details-marker {
+  display: none;
+}
+
+.cookie-category summary::before {
+  content: '';
+  flex: 0 0 12px;
+  height: 16px;
+  background: url('./assets/cookie-chevron-collapsed.svg') center / 16px no-repeat;
+}
+
+.cookie-category details[open] summary::before {
+  background-image: url('./assets/cookie-chevron.svg');
+}
+
+.cookie-category details[open] p {
+  margin-top: 10px;
+}
+
+.cookie-category input {
+  appearance: none;
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 40px;
+  height: 24px;
+  margin: 0;
+  padding: 4px;
+  border: 0;
+  border-radius: 999px;
+  background: #bfbcb9;
+  cursor: pointer;
+}
+
+.cookie-category input::before {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: white;
+}
+
+.cookie-category input:checked {
+  background: var(--ink);
+}
+
+.cookie-category input:checked::before {
+  transform: translateX(100%);
+}
+
+.cookie-category input:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cookie-category input:disabled::before {
+  background: white url('./assets/cookie-check.svg') center / 16px auto no-repeat;
+}
+
+.cookie-notice .cookie-save {
+  height: auto;
+  min-height: 35px;
+  padding: 10px 16px;
+}
+
+.cookie-notice :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+@media (max-width: 599px) {
+  .landing.cookie-notice {
+    --cookie-inset: 16px;
+    flex-direction: column;
+    gap: 16px;
+    width: 100%;
+    padding: 16px;
+    border-radius: 24px;
+    text-align: center;
+  }
+
+  .landing.cookie-notice:has(#cookie-settings:not([hidden])),
+  .cookie-actions {
+    width: 100%;
+  }
+
+  .cookie-actions .pill-accent {
+    flex: 1;
+  }
+}
+
+@media print {
+  body .landing.cookie-notice {
+    display: none;
+  }
+}

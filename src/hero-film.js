@@ -1,6 +1,5 @@
 import heroVideoUrl from '../hero-video.mp4?url';
 
-const filmFps = 24;
 export const lastFilmFrame = 144;
 // Each sheet contains every third frame of the matching film, including both endpoints.
 const frameStride = 3;
@@ -38,17 +37,18 @@ export function initHeroFilm(camera, film, useFrames) {
   }
 
   function scheduleSeek() {
-    if (seekRequest || video.seeking || !Number.isFinite(video.duration)) return;
+    if (seekRequest || video.seeking || !Number.isFinite(video.duration) || !video.duration) return;
     seekRequest = requestAnimationFrame(() => {
       seekRequest = 0;
-      const time = targetFrame === 0 ? 0 : (targetFrame + 0.25) / filmFps;
-      if (Math.abs(video.currentTime - time) > 0.5 / filmFps) video.currentTime = time;
+      const step = video.duration / (lastFilmFrame + 1);
+      const time = targetFrame === 0 ? 0 : (targetFrame + 0.25) * step;
+      if (Math.abs(video.currentTime - time) > 0.5 * step) video.currentTime = time;
     });
   }
 
   function onVideoFrame() {
     if (video.seeking || video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) return;
-    decodedVideoFrame = Math.floor(video.currentTime * filmFps);
+    decodedVideoFrame = Math.floor(video.currentTime / video.duration * (lastFilmFrame + 1));
     paint();
     scheduleSeek();
   }

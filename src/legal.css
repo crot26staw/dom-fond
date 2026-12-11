@@ -76,6 +76,7 @@
 }
 
 .legal-text {
+  grid-column: 2;
   display: grid;
   align-content: start;
   gap: 32px;
@@ -83,16 +84,19 @@
   overflow-wrap: anywhere;
 }
 
-.legal-text section {
+.legal-text section,
+.legal-text h2[id] {
   scroll-margin-top: var(--anchor-offset);
 }
 
-.legal-text h2 {
+.legal-text h2,
+.legal-document-body h2 {
   font: 600 20px / 1.2 var(--display);
   letter-spacing: normal;
 }
 
-.legal-text h2 + p {
+.legal-text h2 + p,
+.legal-document-body h2 + p {
   margin-top: 16px;
 }
 
@@ -100,7 +104,8 @@
   min-height: 40svh;
 }
 
-.legal-layout-pending p {
+.legal-layout-pending > p,
+.legal-document-body {
   grid-column: 2;
   padding-inline: 50px;
 }
@@ -131,7 +136,8 @@
   }
 
   .legal-text,
-  .legal-layout-pending p {
+  .legal-layout-pending > p,
+  .legal-document-body {
     padding: 0;
   }
 }

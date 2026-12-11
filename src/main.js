@@ -150,6 +150,9 @@ function initStoriesGallery(staticGallery) {
 
   const section = staticGallery.closest('.stories');
   const photos = [...new Map([...staticGallery.querySelectorAll('img')].map(photo => [photo.src, photo])).values()];
+  if (!photos.length) return;
+  const clonePhoto = (photo) => (photo.closest('picture') || photo).cloneNode(true);
+  const rowImage = (child) => child.matches('img') ? child : child.querySelector('img');
   const rowSettings = [
     { bow: -1, phase: 0.2, speed: 19, photoOffset: 0 },
     { bow: 0, phase: 0.7, speed: -28, photoOffset: 4 },
@@ -165,7 +168,7 @@ function initStoriesGallery(staticGallery) {
     const rows = rowSettings.map((settings) => {
       const row = document.createElement('div');
       row.className = 'stories-gallery-row';
-      row.append(photos[settings.photoOffset].cloneNode());
+      row.append(clonePhoto(photos[settings.photoOffset % photos.length]));
       gallery.append(row);
       return { ...settings, row };
     });
@@ -182,7 +185,7 @@ function initStoriesGallery(staticGallery) {
           const x = wrap(index * pitch + shift);
           const edge = gsap.utils.clamp(-1, 1, 2 * (x + photoWidth / 2) / width - 1);
           const y = bow * 65 * edge ** 2 * scale;
-          const photo = row.children[index];
+          const photo = rowImage(row.children[index]);
           const height = bow === 0 ? (162 + 24.3 * edge ** 2) * scale : photoHeight;
           const tilt = edge * Math.abs(edge) * bow * 10;
           const shearHeight = photoWidth * Math.abs(Math.tan(tilt * Math.PI / 180));
@@ -196,10 +199,10 @@ function initStoriesGallery(staticGallery) {
     function resize() {
       const firstRow = rows[0].row;
       width = gallery.clientWidth;
-      photoHeight = parseFloat(getComputedStyle(firstRow.firstElementChild).height);
+      photoHeight = parseFloat(getComputedStyle(rowImage(firstRow.firstElementChild)).height);
       for (const settings of rows) {
         const { row, photoOffset } = settings;
-        settings.photoWidth = parseFloat(getComputedStyle(row.firstElementChild).width);
+        settings.photoWidth = parseFloat(getComputedStyle(rowImage(row.firstElementChild)).width);
         const pitch = settings.photoWidth + parseFloat(getComputedStyle(row).columnGap);
         // Loop whole copies of the photo sequence and wrap only beyond the visible area.
         const count = photos.length * Math.ceil((width + pitch) / (photos.length * pitch));
@@ -207,7 +210,7 @@ function initStoriesGallery(staticGallery) {
         settings.wrap = gsap.utils.wrap(-pitch, (count - 1) * pitch);
         while (row.children.length > count) row.lastElementChild.remove();
         for (let index = row.children.length; index < count; index += 1) {
-          row.append(photos[(index + photoOffset) % photos.length].cloneNode());
+          row.append(clonePhoto(photos[(index + photoOffset) % photos.length]));
         }
       }
       draw();
@@ -384,6 +387,7 @@ function initNumbers(section) {
 
   gsap.matchMedia().add({
     motion: '(prefers-reduced-motion: no-preference)',
+    reduced: '(prefers-reduced-motion: reduce)',
     compact: '(max-width: 1199px)',
   }, ({ conditions: { motion, compact } }) => {
     if (!motion) {
@@ -392,7 +396,7 @@ function initNumbers(section) {
     }
 
     section.dataset.numbersScroll = '';
-    if (compact) {
+    if (compact || section.hasAttribute('data-numbers-rail')) {
       let travel, holdDistance, scrollDistance, stops;
 
       function measureTravel() {

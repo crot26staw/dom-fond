@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "wp:build": "vite build --mode wordpress --outDir wordpress/theme/dom-fond/build && node wordpress/build-theme.mjs",
+    "wp:up": "sh wordpress/up.sh"
   },
   "dependencies": {
     "gsap": "^3.15.1",

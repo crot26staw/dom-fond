@@ -1,0 +1,26 @@
+.dom-front-editor .cf-container__tabs--tabbed-vertical {
+    width: clamp(10rem, 19%, 15rem);
+}
+.dom-front-editor > .cf-container__fields {
+    align-content: flex-start;
+    min-width: 0;
+}
+.dom-front-editor .cf-container__tabs-item--current button {
+    box-shadow: inset 3px 0 var(--wp-admin-theme-color, #2271b1);
+}
+@media (max-width: 782px) {
+    .dom-front-editor.cf-container--tabbed-vertical {
+        flex-direction: column;
+    }
+    .dom-front-editor .cf-container__tabs--tabbed-vertical {
+        width: 100%;
+        border-right: 0;
+        overflow-x: auto;
+    }
+    .dom-front-editor .cf-container__tabs--tabbed-vertical .cf-container__tabs-list {
+        flex-flow: row nowrap;
+    }
+    .dom-front-editor .cf-container__tabs-item button {
+        white-space: nowrap;
+    }
+}

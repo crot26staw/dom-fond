@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="icn-filter">
+<mask id="mask0_0_451" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+<rect id="Bounding box" width="24" height="24" fill="#D9D9D9"/>
+</mask>
+<g mask="url(#mask0_0_451)">
+<path id="instant_mix" d="M6.24414 9V7H8.24414V4H10.2441V7H12.2441V9H6.24414ZM8.24414 20V11H10.2441V20H8.24414ZM14.2441 20V17H12.2441V15H18.2441V17H16.2441V20H14.2441ZM14.2441 13V4H16.2441V13H14.2441Z" fill="#1C1B1F"/>
+</g>
+</g>
+</svg>
